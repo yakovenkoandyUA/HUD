@@ -163,6 +163,12 @@ const ProfileDrawer: React.FC<ProfileDrawerProps> = ({ isOpen, onClose, onFeedba
             sub="Система, дані, юридичне, безпека"
             onClick={() => go('/profile/account')}
           />
+          <DrawerItem
+            icon={<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="9" r="7.5"/><path d="M6.9 6.8a2.1 2.1 0 0 1 4.1.7c0 1.4-2 1.9-2 3.1"/><circle cx="9" cy="13" r="0.6" fill="currentColor" stroke="none"/></svg>}
+            label="FAQ"
+            sub="Часті питання"
+            onClick={() => go('/profile/faq')}
+          />
           {updateAvailable && (
             <button type="button" className={styles.updateRow} onClick={() => setChangelogOpen(true)}>
               <span className={styles.updateDot} />

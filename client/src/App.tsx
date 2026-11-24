@@ -42,6 +42,7 @@ const MeAccount = lazy(() => import('@/features/profile/MeAccount'))
 const WalletTab = lazy(() => import('@/features/profile/WalletTab'))
 const MeMimir = lazy(() => import('@/features/profile/MeMimir'))
 const MeLevels = lazy(() => import('@/features/profile/MeLevels'))
+const MeFaq = lazy(() => import('@/features/profile/MeFaq'))
 const VerifyEmail = lazy(() => import('@/features/auth/VerifyEmail'))
 const ForgotPasswordScreen = lazy(() => import('@/features/auth/ForgotPassword'))
 const ResetPasswordScreen = lazy(() => import('@/features/auth/ResetPassword'))
@@ -138,6 +139,7 @@ const AnimatedRoutes: React.FC = () => {
           <Route path="/profile/wallet"    element={<ProfileSubPage title="ГАМАНЕЦЬ"><WalletTab /></ProfileSubPage>} />
           <Route path="/profile/mimir"     element={<ProfileSubPage title="ШІ" mimir><MeMimir /></ProfileSubPage>} />
           <Route path="/profile/account"    element={<ProfileSubPage title="НАЛАШТУВАННЯ"><MeAccount /></ProfileSubPage>} />
+          <Route path="/profile/faq"        element={<ProfileSubPage title="FAQ"><MeFaq /></ProfileSubPage>} />
           <Route path="/profile/levels"     element={<ProfileSubPage title="ШЛЯХ РІВНІВ" fullBleed darkHeader><MeLevels /></ProfileSubPage>} />
           <Route path="/profile/admin"      element={<ProfileSubPage title="АДМІН"><AdminTab /></ProfileSubPage>} />
           <Route path="/notes" element={<NotesScreen />} />
