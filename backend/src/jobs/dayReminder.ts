@@ -24,7 +24,7 @@ async function sendDayReminder(): Promise<void> {
       body: 'Як себе почуваєш? Відзнач настрій і зафіксуй підсумки',
       url: '/',
       tag: 'day-recap',
-    }, { key: `day-recap-${date}`, expiresAt: recapAt + 6 * 60 * 60_000 })
+    }, { key: `day-recap-${date}`, expiresAt: recapAt + 60 * 60_000 })
   }
 }
 
