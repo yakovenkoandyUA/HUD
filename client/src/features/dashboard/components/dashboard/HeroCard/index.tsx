@@ -214,12 +214,9 @@ const HeroCard: React.FC<HeroCardProps> = ({
     <div className={styles.splitCard}>
       {/* Left — баланс + today chip */}
       <div className={styles.splitLeft}>
-        <div>
-          <span className={styles.balanceAmount}>
-            {fmt(displayed)}<span className={styles.balanceCurrency}> ₴</span>
-          </span>
-          <div className={styles.balanceSubLabel}>цей місяць</div>
-        </div>
+        <span className={styles.balanceAmount}>
+          {fmt(displayed)}<span className={styles.balanceCurrency}> ₴</span>
+        </span>
         <div className={styles.splitToday}>
           <span className={styles.splitTodayLabel}>сьогодні</span>
           <div className={styles.splitTodayRow}>
