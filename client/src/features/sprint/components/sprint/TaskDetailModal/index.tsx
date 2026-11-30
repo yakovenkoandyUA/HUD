@@ -141,10 +141,8 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({ taskId, onClose }) =>
   const [mounted, setMounted]                 = useState(false)
   const [sheetVisible, setSheetVisible]       = useState(false)
   const [scheduleOpen, setScheduleOpen] = useState(false)
-  const [detailsOpen, setDetailsOpen] = useState(false)
   const [checklistEditing, setChecklistEditing] = useState(false)
   const [descriptionOpen, setDescriptionOpen] = useState(false)
-  const [metadataEditor, setMetadataEditor] = useState<'space' | 'assignees' | null>(null)
   const [labelPickerOpen, setLabelPickerOpen] = useState(false)
   const [showDatePicker, setShowDatePicker]   = useState(false)
   const [showRepeatConfig, setShowRepeatConfig] = useState(false)
@@ -179,7 +177,12 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({ taskId, onClose }) =>
   useModalHistory(onClose, !!taskId)
   useSwipeToDismiss(
     () => { dragClosing.current = true; onCloseRef.current() },
-    { enabled: mounted && !!taskId, bodyRef, overlayRef, sheetRef },
+    { enabled: mounted && !!taskId && !showConfirm, bodyRef, overlayRef, sheetRef },
+  )
+  const confirmBackdropRef = useRef<HTMLDivElement | null>(null)
+  const confirmSheetRef = useSwipeToDismiss(
+    () => setShowConfirm(false),
+    { enabled: showConfirm, overlayRef: confirmBackdropRef },
   )
 
   const [titleDraft, setTitleDraft]     = useState('')
@@ -221,10 +224,8 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({ taskId, onClose }) =>
         setEditingId(null)
         setAddingChildFor(null)
         setScheduleOpen(false)
-        setDetailsOpen(false)
         setChecklistEditing(false)
         setDescriptionOpen(false)
-        setMetadataEditor(null)
         setShowDatePicker(false)
         setShowTimePicker(false)
         setShowRepeatConfig(false)
@@ -460,14 +461,9 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({ taskId, onClose }) =>
   const assigneePool = accepted.filter(m => localAssignedTo.includes(m.id))
   const selectedSpace = spaces.find(space => space.id === task.spaceId)
   const automaticReminder = !recurring && Boolean(task.dueDate && task.dueTime && task.automaticReminderSince && !task.reminder)
-  const reminderSummary = automaticReminder
-    ? 'Нагадування за 30 хв і в момент дедлайну'
-    : task.reminder ? `Нагадування за ${formatReminderLabel(task.reminder)}` : 'Без нагадування'
-  const detailsSummary = [
-    selectedSpace?.name,
-    ...assigneePool.map(member => member.name),
-    taskLabels.length > 0 ? `Мітки: ${taskLabels.length}` : undefined,
-  ].filter(Boolean).join(' · ') || 'Простір, виконавці та мітки'
+  const reminderShort = automaticReminder
+    ? '30 хв'
+    : task.reminder ? formatReminderLabel(task.reminder).replace(/\.$/, '') : undefined
 
   // The "add sub-item" input for `addingChildFor` renders after the LAST existing
   // child of that item (end of its subtree), not right under the item itself —
@@ -585,12 +581,19 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({ taskId, onClose }) =>
             <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Закрити"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M2 2l9 9M11 2l-9 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg></button>
           </div>
 
-          {/* ── Confirm close ── */}
+          {/* ── Confirm close — bottom sheet inside the modal; backdrop swallows stray taps ── */}
           {showConfirm && (
-            <div className={styles.confirmRow}>
-              <span className={styles.confirmText}>{shopping ? 'Позначити покупку придбаною?' : 'Завершити квест?'}</span>
-              <button type="button" className={styles.confirmYes} onClick={handleConfirmDone}>Так</button>
-              <button type="button" className={styles.confirmNo} onClick={() => setShowConfirm(false)}>Ні</button>
+            <div className={styles.confirmLayer}>
+              <div ref={confirmBackdropRef} className={styles.confirmBackdrop} onClick={() => setShowConfirm(false)} />
+              <div ref={confirmSheetRef} className={styles.confirmSheet} role="alertdialog" aria-labelledby="task-confirm-title">
+                <div className={styles.confirmHandle} aria-hidden="true" />
+                <p id="task-confirm-title" className={styles.confirmText}>{shopping ? 'Позначити покупку придбаною?' : 'Завершити квест?'}</p>
+                <p className={styles.confirmTaskTitle}>{task.title}</p>
+                <div className={styles.confirmActions}>
+                  <button type="button" className={styles.confirmNo} onClick={() => setShowConfirm(false)}>Скасувати</button>
+                  <button type="button" className={styles.confirmYes} onClick={handleConfirmDone}>{shopping ? 'Придбано' : 'Завершити'}</button>
+                </div>
+              </div>
             </div>
           )}
 
@@ -631,7 +634,12 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({ taskId, onClose }) =>
                     <span className={styles.scheduleDate} style={task.dueDate ? { color: getDueDateColor(task.dueDate) } : undefined}>
                       {task.dueDate ? formatDueDateHuman(task.dueDate) : 'Додати дату'}{task.dueTime && task.dueDate ? `, ${task.dueTime}` : ''}
                     </span>
-                    <span className={styles.scheduleSubtitle}>{reminderSummary}</span>
+                    {reminderShort && (
+                      <span className={styles.reminderChip} aria-label={`Нагадування за ${reminderShort}`}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
+                        {reminderShort}
+                      </span>
+                    )}
                   </span>
                   <svg className={`${styles.disclosureChevron} ${scheduleOpen ? styles.disclosureChevronOpen : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
                 </button>
@@ -653,9 +661,9 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({ taskId, onClose }) =>
                   </div>
                   {!readOnly && (
                     <div className={styles.scheduleActions}>
-                      {task.dueTime && <button type="button" className={styles.subtleAction} disabled={savingDeadline} onClick={() => { void saveDeadline({ dueTime: undefined }) }}>Прибрати час</button>}
-                      {task.dueDate && <button type="button" className={styles.subtleAction} disabled={savingDeadline} onClick={() => { void saveDeadline({ dueDate: undefined, dueTime: undefined }) }}>Прибрати дату</button>}
-                      {!automaticReminder && task.reminder && <button type="button" className={styles.subtleAction} disabled={savingReminder} onClick={() => { void saveReminder(undefined) }}>Прибрати нагадування</button>}
+                      {task.dueTime && <button type="button" className={styles.removeAction} disabled={savingDeadline} onClick={() => { void saveDeadline({ dueTime: undefined }) }}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>Прибрати час</button>}
+                      {task.dueDate && <button type="button" className={styles.removeAction} disabled={savingDeadline} onClick={() => { void saveDeadline({ dueDate: undefined, dueTime: undefined }) }}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>Прибрати дату</button>}
+                      {!automaticReminder && task.reminder && <button type="button" className={styles.removeAction} disabled={savingReminder} onClick={() => { void saveReminder(undefined) }}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>Прибрати нагадування</button>}
                     </div>
                   )}
                 </div>
@@ -999,10 +1007,10 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({ taskId, onClose }) =>
                 </div>
               )}
               <div className={styles.contentActions}>
-                {!descDraft && !descriptionOpen && <button type="button" className={styles.subtleAction} onClick={() => { setDescriptionOpen(true); requestAnimationFrame(() => descRef.current?.focus()) }}>Додати опис</button>}
+                {!descDraft && !descriptionOpen && <button type="button" className={styles.addAction} onClick={() => { setDescriptionOpen(true); requestAnimationFrame(() => descRef.current?.focus()) }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>Додати опис</button>}
                 {!recurring && (task.imageUrls?.length ?? 0) < maxImages && (
-                  <button type="button" className={styles.subtleAction} disabled={imageUploading} onClick={() => imageInputRef.current?.click()}>
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="0.5" y="1.5" width="11" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.2" /><circle cx="4" cy="5.5" r="1" stroke="currentColor" strokeWidth="1.2" /><path d="M0.5 8.5l3-3 2 2 2-2 4 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <button type="button" className={styles.addAction} disabled={imageUploading} onClick={() => imageInputRef.current?.click()}>
+                    <svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="0.5" y="1.5" width="11" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.2" /><circle cx="4" cy="5.5" r="1" stroke="currentColor" strokeWidth="1.2" /><path d="M0.5 8.5l3-3 2 2 2-2 4 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     {imageUploading ? 'Завантаження...' : 'Додати фото'}
                   </button>
                 )}
@@ -1011,41 +1019,58 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({ taskId, onClose }) =>
             </section>
 
             <section className={styles.detailsSection}>
-              <button type="button" className={styles.detailsSummary} aria-expanded={detailsOpen} aria-controls="task-details-editor" onClick={() => setDetailsOpen(open => !open)}>
-                <span className={styles.scheduleText}><span className={styles.detailsTitle}>Деталі</span><span className={styles.scheduleSubtitle}>{detailsSummary}</span></span>
-                <svg className={`${styles.disclosureChevron} ${detailsOpen ? styles.disclosureChevronOpen : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
-              </button>
-              <div id="task-details-editor" className={`${styles.detailsBody} ${detailsOpen ? styles.detailsBodyOpen : ''}`} inert={!detailsOpen}>
-                <button type="button" className={styles.detailField} disabled={readOnly} aria-expanded={metadataEditor === 'space'} onClick={() => setMetadataEditor(editor => editor === 'space' ? null : 'space')}>
-                  <span>Простір</span><span className={styles.detailValue}>{selectedSpace?.name ?? 'Без простору'}</span>
-                </button>
-                <div className={`${styles.fieldEditor} ${metadataEditor === 'space' ? styles.fieldEditorOpen : ''}`} inert={metadataEditor !== 'space'}>
-                  <PillSelector options={[{ value: '', label: 'Без простору' }, ...spaces.filter(space => !space.archived || space.id === task.spaceId).map(space => ({ value: space.id, label: space.name }))]} value={task.spaceId ?? ''} onChange={value => { void updateTask(task.id, { spaceId: value || null }); setMetadataEditor(null) }} />
+              {(!readOnly && (accepted.length > 0 || localAssignedTo.length > 0)) && (
+                <div className={styles.metaRow}>
+                  <span className={styles.metaLabel}>Виконавці</span>
+                  <div className={styles.chipScroll}>
+                    {accepted.map(member => {
+                      const active = localAssignedTo.includes(member.id)
+                      return (
+                        <button
+                          key={member.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`${styles.metaChip} ${active ? styles.metaChipActive : ''}`}
+                          onClick={() => setLocalAssignedTo(previous => active ? previous.filter(id => id !== member.id) : [...previous, member.id])}
+                        >
+                          {member.avatarUrl
+                            ? <img src={member.avatarUrl} alt="" className={styles.memberAvatar} />
+                            : <span className={styles.memberInitial} aria-hidden="true">{member.name.charAt(0).toUpperCase()}</span>}
+                          {member.name}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
-                {(!readOnly && (accepted.length > 0 || localAssignedTo.length > 0)) && (
-                  <>
-                    <button type="button" className={styles.detailField} aria-expanded={metadataEditor === 'assignees'} onClick={() => setMetadataEditor(editor => editor === 'assignees' ? null : 'assignees')}>
-                      <span>Виконавці</span><span className={styles.detailValue}>{assigneePool.map(member => member.name).join(', ') || 'Не призначено'}</span>
+              )}
+              <div className={styles.metaRow}>
+                <span className={styles.metaLabel}>Мітки</span>
+                <div className={styles.chipScroll}>
+                  {taskLabels.map(label => (
+                    <button key={label.id} type="button" className={styles.metaChip} disabled={readOnly} onClick={() => setLabelPickerOpen(true)}>
+                      <span className={styles.labelDot} style={{ background: label.color }} />{label.title || 'Без назви'}
                     </button>
-                    <div className={`${styles.fieldEditor} ${metadataEditor === 'assignees' ? styles.fieldEditorOpen : ''}`} inert={metadataEditor !== 'assignees'}>
-                      {accepted.map(member => (
-                        <label key={member.id} className={styles.memberOption}>
-                          <input type="checkbox" checked={localAssignedTo.includes(member.id)} onChange={event => setLocalAssignedTo(previous => event.target.checked ? [...previous, member.id] : previous.filter(id => id !== member.id))} />
-                          {member.avatarUrl && <img src={member.avatarUrl} alt="" className={styles.memberAvatar} />}
-                          <span>{member.name}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </>
+                  ))}
+                  {!readOnly && (
+                    <button type="button" className={`${styles.metaChip} ${styles.metaChipAdd}`} aria-label="Додати мітку" onClick={() => setLabelPickerOpen(true)}>
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+                      {taskLabels.length === 0 && 'Мітка'}
+                    </button>
+                  )}
+                  {readOnly && taskLabels.length === 0 && <span className={styles.metaEmpty}>Без міток</span>}
+                </div>
+              </div>
+              <div className={styles.metaRow}>
+                <span className={styles.metaLabel}>Простір</span>
+                {readOnly ? <span className={styles.metaEmpty}>{selectedSpace?.name ?? 'Без простору'}</span> : (
+                  <div className={styles.chipScroll}>
+                  <PillSelector
+                    options={[{ value: '', label: 'Без простору' }, ...spaces.filter(space => !space.archived || space.id === task.spaceId).map(space => ({ value: space.id, label: space.name }))]}
+                    value={task.spaceId ?? ''}
+                    onChange={value => { void updateTask(task.id, { spaceId: value || null }) }}
+                  />
+                  </div>
                 )}
-                <button type="button" className={styles.detailField} disabled={readOnly} onClick={() => setLabelPickerOpen(true)}>
-                  <span>Мітки</span>
-                  <span className={styles.selectedLabels}>
-                    {taskLabels.length === 0 ? 'Без міток' : taskLabels.map(label => (
-                      <span key={label.id} className={styles.selectedLabel}><span className={styles.labelDot} style={{ background: label.color }} />{label.title || 'Без назви'}</span>
-                    ))}
-                  </span>
-                </button>
               </div>
             </section>
 
