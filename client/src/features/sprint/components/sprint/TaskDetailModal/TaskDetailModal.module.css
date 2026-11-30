@@ -20,7 +20,7 @@
   width: 100%;
   max-width: 480px;
   max-height: 90dvh;
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -49,14 +49,15 @@
 .header {
   display: flex;
   gap: 10px;
-  padding: 12px 16px 10px;
+  padding: 18px 20px 14px;
+  align-items: flex-start;
   flex-shrink: 0;
 }
 
 .headerCheck {
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 6px;
   border: 1.5px solid var(--border2);
   background: var(--surface);
@@ -76,13 +77,15 @@
 }
 
 .titleEdit {
-  text-align: center;
+  text-align: left;
+  min-width: 0;
   flex: 1;
   background: none;
   border: none;
   outline: none;
-  font-family: var(--font-body);
-  font-size: 16px;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 600;
   color: var(--text);
   resize: none;
   overflow: hidden;
@@ -136,7 +139,9 @@
 /* ── Body ── */
 .body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding-bottom: 16px;
 }
 
@@ -146,23 +151,6 @@
   gap: 8px;
   padding: 8px 16px 24px;
 }
-
-.closeBottomBtn {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  border-radius: 12px;
-  border: none;
-  background: var(--bg3);
-  color: var(--text2);
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-.closeBottomBtn:active { background: var(--border2); color: var(--text); }
 
 .deleteRoutineBtn {
   display: flex;
@@ -186,115 +174,15 @@
 
 /* ── Section ── */
 .section {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 18px 20px;
 }
-
-.sectionLast {
-  border-bottom: none;
-}
-
-/* ── Мітки + Дедлайн side-by-side ── */
-.metaRow {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-}
-
-.metaLeft {
-  /* flex: 1; */
-  padding: 14px 16px;
-  min-width: 0;
-}
-
-.metaRight {
-  width: 150px;
-  flex-shrink: 0;
-  padding: 14px 16px;
-}
-
-.deadlineAddBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--text3);
-  font-family: var(--font-ui);
-  font-size: 12px;
-  padding: 0;
-}
-.deadlineAddBtn:active { color: var(--accent); }
-
-.deadlineBadge {
-  display: inline-flex;
-  align-items: stretch;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  width: 100%;
-}
-
-.deadlineBadgeStack {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.deadlineBadgePart {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--text2);
-  font-family: var(--font-ui);
-  font-size: 12px;
-  padding: 5px 8px;
-  white-space: nowrap;
-  text-align: left;
-  transition: color 0.12s ease, background 0.12s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.deadlineBadgePart + .deadlineBadgePart {
-  border-top: 1px solid var(--border);
-}
-.deadlineBadgePart:active { color: var(--accent); background: var(--accent-wash); }
-
-.deadlineBadgeSep { display: none; }
-
-.deadlineBadgeTimePlaceholder {
-  color: var(--text3);
-}
-
-.deadlineBadgeClear {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  border-left: 1px solid var(--border);
-  cursor: pointer;
-  color: var(--text3);
-  padding: 0 8px;
-  transition: color 0.12s ease;
-  flex-shrink: 0;
-  -webkit-tap-highlight-color: transparent;
-}
-.deadlineBadgeClear:active { color: var(--accent); }
 
 .sectionLabel {
   font-family: var(--font-ui);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text3);
-  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  margin: 0 0 10px;
 }
 
 .sectionHeaderRow {
@@ -320,118 +208,7 @@
   gap: 8px;
 }
 
-/* ── Labels row ── */
-.labelsBadge {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 6px 8px;
-  cursor: pointer;
-  transition: border-color 0.15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.labelsBadge:active { border-color: var(--border2); }
-
-.labelsBadgeAdd {
-  font-family: var(--font-ui);
-  font-size: 19px;
-  font-weight: 600;
-  color: var(--text3);
-  line-height: 1;
-  padding: 0 2px;
-}
-
-.labelPill {
-  border-radius: 4px;
-  border: none;
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.labelPillText {
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 600;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  white-space: nowrap;
-}
-
-/* ── Deadline ── */
-.deadlineRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  position: relative;
-}
-
-.deadlineBtn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-family: var(--font-body);
-  font-size: 13px;
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.15s;
-}
-.deadlineBtn:hover { border-color: var(--border2); }
-
-.deadlineIcon {
-  color: var(--text3);
-  flex-shrink: 0;
-}
-
-.deadlinePlaceholder {
-  color: var(--text3);
-}
-
-.deadlineClear {
-  background: var(--surface2);
-  border: 1px solid var(--border2);
-  border-radius: 6px;
-  color: var(--text3);
-  font-size: 18px;
-  line-height: 1;
-  width: 25px;
-  height: 25px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: color 0.15s;
-}
-.deadlineClear:hover { color: var(--accent); }
-
-
 /* ── Checklist ── */
-.checklistBar {
-  height: 4px;
-  background: var(--border2);
-  border-radius: 999px;
-  overflow: hidden;
-  margin-bottom: 10px;
-}
-
-.checklistBarFill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.3s ease, background 0.3s ease;
-}
-
 .checklistList {
   display: flex;
   flex-direction: column;
@@ -442,8 +219,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
+  min-height: 48px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-alpha-50);
   transition: opacity 0.15s;
 }
 .checkItem:last-child { border-bottom: none; }
@@ -505,6 +283,8 @@
   color: var(--text);
   cursor: pointer;
   min-width: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .checkItemTextDone {
@@ -606,6 +386,7 @@
 
 .checklistInput {
   flex: 1;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -625,9 +406,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  background: var(--accent);
-  color: #fff;
-  border: none;
+  background: var(--tint-accent);
+  color: var(--accent);
+  border: 1px solid var(--accent-border-strong);
   border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
@@ -1117,49 +898,6 @@
 
 /* ── Reminder picker sheet (z-index 400) ── */
 
-.reminderOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  z-index: 400;
-}
-
-.reminderSheet {
-  background: var(--bg2);
-  border-radius: 16px 16px 0 0;
-  width: 100%;
-  max-width: 480px;
-  padding-bottom: calc(32px + env(safe-area-inset-bottom));
-  animation: slideUp 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.reminderSheetHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-.reminderSheetTitle {
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text2);
-}
-
-.reminderSheetBody {
-  padding: 16px 16px 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .reminderDoneBtn {
   display: block;
   width: calc(100% - 32px);
@@ -1583,4 +1321,320 @@
 .spaceChipCheck {
   color: var(--accent);
   flex-shrink: 0;
+}
+
+/* ── Compact schedule and task context ── */
+.scheduleCard {
+  margin: 0 20px 4px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.scheduleSummary,
+.detailsSummary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.scheduleSummary > svg:first-child {
+  flex-shrink: 0;
+}
+
+.scheduleText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.scheduleDate {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.scheduleSubtitle {
+  color: var(--text2);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.disclosureChevron {
+  flex-shrink: 0;
+  color: var(--text3);
+  transition: transform 200ms ease;
+}
+
+.disclosureChevronOpen {
+  transform: rotate(90deg);
+}
+
+.scheduleEditor,
+.detailsBody,
+.fieldEditor,
+.descriptionBody {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 260ms ease-in-out, opacity 200ms ease-in-out;
+}
+
+.scheduleEditorOpen {
+  max-height: 640px;
+  opacity: 1;
+}
+
+.timezoneNote {
+  margin: 0 0 8px;
+  color: var(--text2);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.settingRow,
+.detailField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--text2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  border-top: 1px solid var(--border-alpha-50);
+}
+
+.settingValue,
+.textAction {
+  min-height: 36px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  text-align: right;
+  cursor: pointer;
+}
+
+.settingValue:disabled {
+  color: var(--text2);
+  cursor: default;
+}
+
+.automaticNote {
+  color: var(--text2);
+  font-size: 11px;
+  text-align: right;
+}
+
+.scheduleActions,
+.contentActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.scheduleActions {
+  padding: 2px 0 8px;
+}
+
+.subtleAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 0;
+  background: transparent;
+  border: 0;
+  color: var(--text2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.subtleAction:hover {
+  color: var(--accent);
+}
+
+.subtleAction:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.progressWrap {
+  margin-bottom: 8px;
+}
+
+.progressWrap > div > div {
+  height: 4px;
+}
+
+.contentSection {
+  padding: 0 20px 16px;
+}
+
+.descriptionBodyOpen {
+  max-height: 800px;
+  overflow-y: auto;
+  opacity: 1;
+  padding: 8px 0;
+}
+
+.attachments {
+  margin-top: 12px;
+}
+
+.fileInput {
+  display: none;
+}
+
+.detailsSection {
+  margin: 0 20px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.detailsTitle {
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.detailsBodyOpen {
+  max-height: 1600px;
+  opacity: 1;
+}
+
+.detailField {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.detailField:disabled {
+  cursor: default;
+}
+
+.detailValue {
+  max-width: 70%;
+  color: var(--text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.fieldEditorOpen {
+  max-height: 400px;
+  overflow-y: auto;
+  opacity: 1;
+  padding: 8px 0 14px;
+}
+
+.memberOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.memberOption input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.memberAvatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.selectedLabels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px 12px;
+  max-width: 72%;
+  color: var(--text);
+}
+
+.selectedLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.labelDot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.editorLayer {
+  position: relative;
+  z-index: 450;
+}
+
+.scheduleSummary:focus-visible,
+.detailsSummary:focus-visible,
+.detailField:focus-visible,
+.settingValue:focus-visible,
+.textAction:focus-visible,
+.subtleAction:focus-visible,
+.checkItemText:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (max-width: 360px) {
+  .header { padding-right: 16px; padding-left: 16px; }
+  .scheduleCard { margin-right: 16px; margin-left: 16px; }
+  .section { padding-right: 16px; padding-left: 16px; }
+  .contentSection { padding-right: 16px; padding-left: 16px; }
+  .detailsSection { margin-right: 16px; margin-left: 16px; }
+  .sectionHeaderRight { gap: 6px; }
+  .textAction { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .overlay,
+  .scheduleEditor,
+  .detailsBody,
+  .fieldEditor,
+  .descriptionBody,
+  .disclosureChevron {
+    transition: none;
+  }
+  .checkItemTextAnimating::after { animation: none; }
 }
