@@ -1,0 +1,26 @@
+.identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 16px 32px;
+}
+
+.name {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 28px;
+}
+
+.tagline {
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.version {
+  color: var(--text2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}

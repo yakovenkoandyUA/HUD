@@ -3,9 +3,7 @@ import { useProfileStore } from '@/shared/store/profileStore'
 import { useUiStore } from '@/shared/store/uiStore'
 import { usePushSubscription } from '@/shared/hooks/usePushSubscription'
 import { usePwaInstall } from '@/shared/hooks/usePwaInstall'
-import { clearApiCaches } from '@/shared/utils/appCache'
 import { reverseGeocodeCity } from '@/features/memories/utils/geocode'
-import MeSecurity from './MeSecurity'
 import styles from './ProfilePage.module.css'
 
 const LocateIcon: React.FC = () => (
@@ -18,18 +16,17 @@ const LocateIcon: React.FC = () => (
 /**
  * MeSystem
  * --------
- * Підекран "Система" вкладки "Я": місто, F1 модуль, push-сповіщення, кеш, оновлення, install PWA.
+ * Загальні налаштування: місто для погоди та push-сповіщення.
  */
 const MeSystem: React.FC = () => {
   const { activeProfile, updateProfile } = useProfileStore()
   const { showToast } = useUiStore()
   const { isSupported, isSubscribed, subscribe, unsubscribe, sendTest } = usePushSubscription()
-  const { isInstallable, isIOS, promptInstall } = usePwaInstall()
+  const { isIOS } = usePwaInstall()
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches
 
   const [pushLoading, setPushLoading]           = useState(false)
   const [permissionDenied, setPermissionDenied] = useState(false)
-  const [cacheCleared, setCacheCleared] = useState(false)
 
   const [city, setCity] = useState(activeProfile?.city ?? '')
   const [locatingCity, setLocatingCity] = useState(false)
@@ -124,7 +121,7 @@ const MeSystem: React.FC = () => {
   if (!activeProfile) return null
 
   return (
-    <>
+    <div className={styles.settingsCard}>
       <div className={styles.cardRow}>
         <div>
           <div className={styles.cardRowLabel}>Місто (погода)</div>
@@ -191,52 +188,7 @@ const MeSystem: React.FC = () => {
         </>
       )}
 
-      <div className={styles.cardDivider} />
-      <div className={styles.cardRow}>
-        <div className={styles.pushInfo}>
-          <span className={styles.cardRowLabel}>Очистити кеш</span>
-          <span className={styles.pushSub}>API-відповіді, дані сесії</span>
-        </div>
-        <button
-          type="button"
-          className={`${styles.pinBtn} ${cacheCleared ? styles.pinBtnDone : ''}`}
-          onClick={() => {
-            clearApiCaches()
-            setCacheCleared(true)
-            showToast('Кеш очищено', 'success')
-            setTimeout(() => setCacheCleared(false), 2000)
-          }}
-        >
-          {cacheCleared ? '✓ ГОТОВО' : 'ОЧИСТИТИ'}
-        </button>
-      </div>
-
-      {!isStandalone && (
-        <>
-          <div className={styles.cardDivider} />
-          <div className={styles.cardRow}>
-            <div className={styles.pushInfo}>
-              <span className={styles.cardRowLabel}>Встановити додаток</span>
-              <span className={styles.pushSub}>
-                {isIOS
-                  ? 'Safari → Share → «Додати на початковий екран»'
-                  : isInstallable
-                  ? 'Працює офлайн · Без браузера'
-                  : 'Chrome → меню ⋮ → «Встановити додаток»'}
-              </span>
-            </div>
-            {isInstallable && (
-              <button type="button" className={styles.pinBtn} onClick={promptInstall}>
-                ВСТАНОВИТИ
-              </button>
-            )}
-          </div>
-        </>
-      )}
-      <div className={styles.cardDivider} />
-      <div className={styles.cardSubTitle} style={{ padding: '12px 16px 4px' }}>БЕЗПЕКА</div>
-      <MeSecurity />
-    </>
+    </div>
   )
 }
 

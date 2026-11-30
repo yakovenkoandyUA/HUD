@@ -1,24 +1,33 @@
 import React, { useState } from 'react'
 import { FAQ_GROUPS } from './data/faq'
+import type { FaqGroup } from './data/faq'
 import styles from './MeFaq.module.css'
 
 /**
  * MeFaq
  * -----
- * Підсторінка "FAQ" (/profile/faq): часті питання, згруповані за темами.
+ * Список частих питань для HelpPage (/profile/help), згруповані за темами.
  * Кожне питання — акордеон; одночасно відкрите лише одне. Контент — `data/faq.ts`.
+ * Вбудовується в HelpPage з уже відфільтрованими групами.
+ *
+ * Props:
+ * @prop {FaqGroup[]} [groups] — групи для показу (default: усі FAQ_GROUPS)
  */
-const MeFaq: React.FC = () => {
+interface MeFaqProps {
+  groups?: FaqGroup[]
+}
+
+const MeFaq: React.FC<MeFaqProps> = ({ groups = FAQ_GROUPS }) => {
   const [openKey, setOpenKey] = useState<string | null>(null)
 
   return (
     <div className={styles.root}>
-      {FAQ_GROUPS.map(group => (
+      {groups.map(group => (
         <section key={group.id} className={styles.group}>
           <h2 className={styles.groupTitle}>{group.title}</h2>
           <div className={styles.card}>
-            {group.items.map((item, i) => {
-              const key = `${group.id}-${i}`
+            {group.items.map(item => {
+              const key = `${group.id}-${item.q}`
               const open = openKey === key
               return (
                 <div key={key} className={styles.item}>

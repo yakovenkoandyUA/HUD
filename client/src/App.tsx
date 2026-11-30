@@ -35,6 +35,12 @@ const SpaceDetailScreen = lazy(() => import('@/features/spaces'))
 const ProfilePage = lazy(() => import('@/features/profile'))
 const ProfileSubPage = lazy(() => import('@/features/profile/ProfileSubPage'))
 const MeAppearance = lazy(() => import('@/features/profile/MeAppearance'))
+const SpacesTab = lazy(() => import('@/features/profile/SpacesTab'))
+const SettingsHome = lazy(() => import('@/features/profile/components/SettingsHome'))
+const HelpPage = lazy(() => import('@/features/profile/components/HelpPage'))
+const AppInfo = lazy(() => import('@/features/profile/components/AppInfo'))
+const MeSystem = lazy(() => import('@/features/profile/MeSystem'))
+const MeSecurity = lazy(() => import('@/features/profile/MeSecurity'))
 const MeModules = lazy(() => import('@/features/profile/MeModules'))
 const MeFamily = lazy(() => import('@/features/profile/MeFamily'))
 const AdminTab = lazy(() => import('@/features/profile/AdminTab'))
@@ -42,7 +48,6 @@ const MeAccount = lazy(() => import('@/features/profile/MeAccount'))
 const WalletTab = lazy(() => import('@/features/profile/WalletTab'))
 const MeMimir = lazy(() => import('@/features/profile/MeMimir'))
 const MeLevels = lazy(() => import('@/features/profile/MeLevels'))
-const MeFaq = lazy(() => import('@/features/profile/MeFaq'))
 const VerifyEmail = lazy(() => import('@/features/auth/VerifyEmail'))
 const ForgotPasswordScreen = lazy(() => import('@/features/auth/ForgotPassword'))
 const ResetPasswordScreen = lazy(() => import('@/features/auth/ResetPassword'))
@@ -123,6 +128,7 @@ const AnimatedRoutes: React.FC = () => {
         <Route element={<ProtectedRoute />}>
           <Route path="/onboarding" element={<OnboardingScreen />} />
           <Route path="/finance" element={<Finance />} />
+          <Route path="/finance/settings" element={<ProfileSubPage title="НАЛАШТУВАННЯ ФІНАНСІВ" backTo="/finance"><WalletTab /></ProfileSubPage>} />
           <Route path="/sprint" element={<Sprint />} />
           <Route path="/recipes" element={<Recipes />} />
           <Route path="/recipes/planner" element={<MealPlannerScreen />} />
@@ -133,13 +139,24 @@ const AnimatedRoutes: React.FC = () => {
           <Route path="/memories/:id" element={<MemoryDetailScreen />} />
           <Route path="/spaces/:spaceId" element={<SpaceDetailScreen />} />
           <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/profile/appearance" element={<ProfileSubPage title="ВИГЛЯД"><MeAppearance /></ProfileSubPage>} />
-          <Route path="/profile/modules"    element={<ProfileSubPage title="ПРОСТОРИ"><MeModules /></ProfileSubPage>} />
-          <Route path="/profile/family"     element={<MeFamily />} />
-          <Route path="/profile/wallet"    element={<ProfileSubPage title="ГАМАНЕЦЬ"><WalletTab /></ProfileSubPage>} />
-          <Route path="/profile/mimir"     element={<ProfileSubPage title="ШІ" mimir><MeMimir /></ProfileSubPage>} />
-          <Route path="/profile/account"    element={<ProfileSubPage title="НАЛАШТУВАННЯ"><MeAccount /></ProfileSubPage>} />
-          <Route path="/profile/faq"        element={<ProfileSubPage title="FAQ"><MeFaq /></ProfileSubPage>} />
+          <Route path="/profile/spaces" element={<ProfileSubPage title="ПРОСТОРИ" backTo="/"><SpacesTab /></ProfileSubPage>} />
+          <Route path="/profile/family" element={<MeFamily />} />
+          <Route path="/profile/settings" element={<ProfileSubPage title="НАЛАШТУВАННЯ" backTo="/"><SettingsHome /></ProfileSubPage>} />
+          <Route path="/profile/settings/appearance" element={<ProfileSubPage title="ВИГЛЯД І НАВІГАЦІЯ" backTo="/"><MeAppearance /></ProfileSubPage>} />
+          <Route path="/profile/settings/modules" element={<ProfileSubPage title="АКТИВНІ РОЗДІЛИ" backTo="/"><MeModules /></ProfileSubPage>} />
+          <Route path="/profile/settings/mimir" element={<ProfileSubPage title="МІМІР" backTo="/" mimir><MeMimir /></ProfileSubPage>} />
+          <Route path="/profile/settings/general" element={<ProfileSubPage title="МІСТО ТА СПОВІЩЕННЯ" backTo="/profile/settings"><MeSystem /></ProfileSubPage>} />
+          <Route path="/profile/settings/security" element={<ProfileSubPage title="БЕЗПЕКА" backTo="/profile/settings"><MeSecurity /></ProfileSubPage>} />
+          <Route path="/profile/settings/data" element={<ProfileSubPage title="МОЇ ДАНІ" backTo="/profile/settings"><MeAccount /></ProfileSubPage>} />
+          <Route path="/profile/settings/about" element={<ProfileSubPage title="ПРО ЗАСТОСУНОК"><AppInfo /></ProfileSubPage>} />
+          <Route path="/profile/help" element={<ProfileSubPage title="ДОПОМОГА" backTo="/"><HelpPage /></ProfileSubPage>} />
+          <Route path="/profile/faq" element={<Navigate to="/profile/help" replace />} />
+          {/* Preserve existing saved links and external entry points. */}
+          <Route path="/profile/appearance" element={<Navigate to="/profile/settings/appearance" replace />} />
+          <Route path="/profile/modules" element={<Navigate to="/profile/spaces" replace />} />
+          <Route path="/profile/wallet" element={<Navigate to="/finance/settings" replace />} />
+          <Route path="/profile/mimir" element={<Navigate to="/profile/settings/mimir" replace />} />
+          <Route path="/profile/account" element={<Navigate to="/profile/settings" replace />} />
           <Route path="/profile/levels"     element={<ProfileSubPage title="ШЛЯХ РІВНІВ" fullBleed darkHeader><MeLevels /></ProfileSubPage>} />
           <Route path="/profile/admin"      element={<ProfileSubPage title="АДМІН"><AdminTab /></ProfileSubPage>} />
           <Route path="/notes" element={<NotesScreen />} />
@@ -179,6 +196,7 @@ const NavGuard: React.FC = () => {
   if (pathname === '/recipes/planner') return null
   if (/^\/recipes\/.+/.test(pathname)) return null
   if (pathname === '/shopping') return null
+  if (pathname === '/finance/settings') return null
   if (pathname === '/notes') return null
   if (/^\/profile\/.+/.test(pathname)) return null
   if (pathname === '/login') return null

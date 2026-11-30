@@ -126,17 +126,27 @@ Generic SVG radar/spider chart (`{ axes: {key,label}[], values: Record<string, n
 **Примітка про `uiStore.mimirMode`:** Dashboard читає `mimirMode` з uiStore для вибору тексту діалогів Міміра (`getMimirText(key, mimirMode)`). Три режими: `'dark'|'witty'|'wise'`. Зберігається в `uiStore` (localStorage `hud-ui`).
 
 ### ChangelogSheet (`features/profile/components/ChangelogSheet`)
-Bottom sheet з журналом змін. Відкривається з `ProfileDrawer` при наявності оновлення PWA.
+Bottom sheet з журналом змін. Відкривається з `/profile/help` незалежно від наявності оновлення PWA.
 Дані: `shared/data/changelog.ts` — `CHANGELOG: ChangelogEntry[]` + `APP_VERSION`.
-Кнопка "Встановити оновлення" → reload + зберігає `lastSeenVersion` в localStorage.
+Кнопка "Встановити оновлення" показується тільки при `uiStore.updateAvailable` → reload + зберігає `lastSeenVersion` в localStorage.
 **Workflow:** перед кожним пушем дописати новий запис `{ version, date, notes[] }` в `changelog.ts`.
 
 ### ProfileDrawer
-Slide-in panel from the left, triggered by the avatar in AppHeader.
-- Порядок: Вигляд → Простори → Близькі → **Гаманець** (`/profile/wallet`) → **ШІ** (`/profile/mimir`, Мімір) → Тариф → Адмін (admin only) → Налаштування; унизу — «Надіслати відгук» (відкриває `FeedbackSheet`, стан якого живе в `AppHeader`) і «Вийти»
-- "Тариф" → `/profile?tab=plan` (підписка, ліміти)
-- "Акаунт" → `/profile/account` (дані, юридичне, небезпечна зона)
-- При `uiStore.updateAvailable` — рядок оновлення під Акаунтом → `ChangelogSheet`
+Slide-in panel зліва, відкривається аватаром у `AppHeader`.
+- Вгорі — «Мій профіль» (`/profile?tab=me`) та блок «Мій тариф» (`/profile?tab=plan`).
+- Група «Моє»: «Простори» (`/profile/spaces`), «Близькі» (`/profile/family`, badge запитів).
+- Група «Застосунок»: «Налаштування» (`/profile/settings`), «Допомога» (`/profile/help`, індикатор `updateAvailable`).
+- Унизу — «Адміністрування» тільки для admin та «Вийти».
+- Посилання мають стан `aria-current`; панель прокручується, блокує фонове прокручування, утримує фокус і закривається Escape або горизонтальним свайпом.
+- `onFeedback` прибрано: `FeedbackSheet` належить `features/profile/components/HelpPage`.
+
+### Profile navigation (`features/profile/components/`)
+- `NavigationList` — група посилань/дій із підписами й опціональним badge.
+- `SettingsHome` — групи налаштувань із переходами до `/profile/settings/*`.
+- `HelpPage` — FAQ, відгук, журнал змін і відомості про застосунок.
+- `AppInfo` — версія, PWA install, кеш, юридичні документи з попередніми ключами підтвердження.
+- `MeModules` — тільки медіа/спорт; `SpacesTab` відкривається окремо. `MeSystem` — місто/сповіщення; `MeSecurity` — окрема сторінка; `MeAccount` — експорт і видалення акаунту.
+- `WalletTab` відкривається на `/finance/settings`; старі адреси профілю збережено як redirect. `ProfileSubPage.backTo` — батьківський маршрут для прямого входу без історії.
 
 ### BottomNav
 Нижня навігація. 3 стилі через `uiStore.navStyle`:

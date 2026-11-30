@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useSwipeToDismiss } from '@/shared/hooks/useSwipeToDismiss'
 import { useModalHistory } from '@/shared/hooks/useModalHistory'
 import { CHANGELOG, APP_VERSION } from '@/shared/data/changelog'
+import { useUiStore } from '@/shared/store/uiStore'
 import styles from './ChangelogSheet.module.css'
 
 const LS_KEY = 'mimir-last-seen-version'
@@ -22,6 +23,7 @@ interface ChangelogSheetProps {
 }
 
 const ChangelogSheet: React.FC<ChangelogSheetProps> = ({ isOpen, onClose }) => {
+  const updateAvailable = useUiStore(state => state.updateAvailable)
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
 
@@ -81,7 +83,7 @@ const ChangelogSheet: React.FC<ChangelogSheetProps> = ({ isOpen, onClose }) => {
           ))}
         </div>
 
-        <div className={styles.footer}>
+        {updateAvailable && <div className={styles.footer}>
           <button type="button" className={styles.updateBtn} onClick={handleUpdate}>
             <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
               <path d="M13 2A6.5 6.5 0 1 1 7.5 1"/>
@@ -89,7 +91,7 @@ const ChangelogSheet: React.FC<ChangelogSheetProps> = ({ isOpen, onClose }) => {
             </svg>
             Встановити оновлення
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   )

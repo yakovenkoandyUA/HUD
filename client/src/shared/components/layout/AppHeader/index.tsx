@@ -12,7 +12,6 @@ import { useCanUseFeature } from '@/shared/hooks/usePlan'
 import { useRuneScore } from '@/features/achievements/hooks/useAchievementProgress'
 import { getLevel } from '@/features/achievements/levels'
 import { usePwaInstall } from '@/shared/hooks/usePwaInstall'
-import FeedbackSheet from '@/shared/components/ui/FeedbackSheet'
 import styles from './AppHeader.module.css'
 
 const FINANCE_AI_SUGGESTIONS = [
@@ -26,7 +25,7 @@ const FINANCE_AI_SUGGESTIONS = [
  * AppHeader
  * ---------
  * Єдиний шапковий компонент для всіх екранів.
- * Ліво: аватар профілю, Центр: SVG-логотип, Право: AI (відгук — в ProfileDrawer).
+ * Ліво: аватар профілю, Центр: SVG-логотип, Право: AI (відгук — на сторінці допомоги).
  *
  * Props:
  * @prop {React.ReactNode} [right] — додатковий вміст зліва від кнопок
@@ -48,7 +47,6 @@ const AppHeader: React.FC<AppHeaderProps> = ({ right }) => {
   const { isInstallable, isIOS } = usePwaInstall()
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches
   const showInstallDot = !isStandalone && (isInstallable || isIOS)
-  const [showFeedback, setShowFeedback] = useState(false)
 
   useEffect(() => {
     const on  = () => setOffline(false)
@@ -117,8 +115,7 @@ const AppHeader: React.FC<AppHeaderProps> = ({ right }) => {
       <VerificationBanner />
 
       <AiChatSheet key={activeProfile?.id} isOpen={aiChatOpen} onClose={closeAiChat} suggestions={aiChatSuggestions ?? undefined} discussOverdue={aiChatDiscussOverdue} />
-      <FeedbackSheet isOpen={showFeedback} onClose={() => setShowFeedback(false)} />
-      <ProfileDrawer isOpen={showDrawer} onClose={() => setShowDrawer(false)} onFeedback={() => setShowFeedback(true)} />
+      <ProfileDrawer isOpen={showDrawer} onClose={() => setShowDrawer(false)} />
     </>
   )
 }

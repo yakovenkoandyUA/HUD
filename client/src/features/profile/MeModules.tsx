@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { useProfileStore } from '@/shared/store/profileStore'
-import SpacesTab from './SpacesTab'
 import styles from './ProfilePage.module.css'
 
 const MEDIA_TABS: { id: string; label: string; sub: string; wip?: boolean }[] = [
@@ -27,7 +26,7 @@ const ChevronIcon: React.FC = () => (
 /**
  * MeModules
  * ---------
- * Підекран "Модулі" вкладки "Я": вкладені акордеони Медіа і Спорт.
+ * Активні розділи: вкладки медіа та види спорту; простори керуються окремо.
  */
 const MeModules: React.FC = () => {
   const { activeProfile, updateProfile } = useProfileStore()
@@ -52,9 +51,6 @@ const MeModules: React.FC = () => {
 
   return (
     <>
-      {/* ── Простори section ── */}
-      <SpacesTab />
-
       {/* ── Медіа accordion ── */}
       <div className={styles.subAccordion}>
         <button
