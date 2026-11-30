@@ -125,11 +125,8 @@ Generic SVG radar/spider chart (`{ axes: {key,label}[], values: Record<string, n
 
 **Примітка про `uiStore.mimirMode`:** Dashboard читає `mimirMode` з uiStore для вибору тексту діалогів Міміра (`getMimirText(key, mimirMode)`). Три режими: `'dark'|'witty'|'wise'`. Зберігається в `uiStore` (localStorage `hud-ui`).
 
-### ChangelogSheet (`features/profile/components/ChangelogSheet`)
-Bottom sheet з журналом змін. Відкривається з `/profile/help` незалежно від наявності оновлення PWA.
-Дані: `shared/data/changelog.ts` — `CHANGELOG: ChangelogEntry[]` + `APP_VERSION`.
-Кнопка "Встановити оновлення" показується тільки при `uiStore.updateAvailable` → reload + зберігає `lastSeenVersion` в localStorage.
-**Workflow:** перед кожним пушем дописати новий запис `{ version, date, notes[] }` в `changelog.ts`.
+### PWA update flow
+`uiStore.updateAvailable` → бейдж «!» на аватарі (`AppHeader`) і крапка біля «Допомога» (`ProfileDrawer`) → на `/profile/help` над футером кнопка «Оновити застосунок» (`window.location.reload()`). Журналу змін (ChangelogSheet) більше немає. `APP_VERSION` — у `shared/constants/product.ts`.
 
 ### ProfileDrawer
 Slide-in panel зліва, відкривається аватаром у `AppHeader`.
@@ -143,7 +140,7 @@ Slide-in panel зліва, відкривається аватаром у `AppHe
 ### Profile navigation (`features/profile/components/`)
 - `NavigationList` — група посилань/дій із підписами й опціональним badge.
 - `SettingsHome` — групи налаштувань із переходами до `/profile/settings/*`.
-- `HelpPage` — FAQ, відгук, журнал змін і відомості про застосунок.
+- `HelpPage` — FAQ, відгук, кнопка «Оновити застосунок» (при `updateAvailable`) і відомості про застосунок.
 - `AppInfo` — версія, PWA install, кеш, юридичні документи з попередніми ключами підтвердження.
 - `MeModules` — тільки медіа/спорт; `SpacesTab` відкривається окремо. `MeSystem` — місто/сповіщення; `MeSecurity` — окрема сторінка; `MeAccount` — експорт і видалення акаунту.
 - `WalletTab` відкривається на `/finance/settings`; старі адреси профілю збережено як redirect. `ProfileSubPage.backTo` — батьківський маршрут для прямого входу без історії.

@@ -83,7 +83,7 @@ interface UiState {
 }
 ```
 
-- `updateAvailable` — встановлюється через `controllerchange` event Service Worker. Показує пульсуючу крапку на аватарі в AppHeader і банер в ProfilePage → МЯ таб
+- `updateAvailable` — встановлюється через `controllerchange` event Service Worker. Показує бейдж «!» на аватарі в AppHeader, крапку біля «Допомога» в ProfileDrawer і кнопку «Оновити застосунок» на `/profile/help`
 - `theme` — пишеться як `data-theme` атрибут на `<html>` в App.tsx. **Історія перейменувань:** `japan→mimir` (v1→v2), `velvet→aurum` (v2→v3), `mimir→vellum` (v3→v4) — усі три міграції в persist `migrate()`
 - `toasts` — масив, кожен toast має свій `id` і auto-dismiss через 3с (`dismissToast(id)`), не одиночний об'єкт
 - `mimirMode`/`mimirFrequency` — характер і частота підказок Міміра (Профіль → Вигляд)
