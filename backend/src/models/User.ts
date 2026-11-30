@@ -16,6 +16,7 @@ export interface IUser extends Document {
   footballEnabled: boolean
   drinksEnabled: boolean
   walletsEnabled: boolean
+  baseLabelsVersion: number
   salaryDay: number
   monthlySpendLimit: number | null
   city: string
@@ -81,6 +82,7 @@ const schema = new Schema<IUser>({
   footballEnabled:   { type: Boolean, default: false },
   drinksEnabled:     { type: Boolean, default: false },
   walletsEnabled:    { type: Boolean, default: false },
+  baseLabelsVersion: { type: Number, default: 0 },
   salaryDay:         { type: Number, default: 1, min: 1, max: 31 },
   monthlySpendLimit: { type: Number, default: null },
   city:              { type: String, default: '' },

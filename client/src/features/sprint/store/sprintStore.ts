@@ -9,17 +9,6 @@ import { usePlantEventStore } from '@/features/spaces/store/plantEventStore'
 import { useSportStore } from '@/features/spaces/store/sportStore'
 import { useSpacesStore } from '@/features/memories/store/spacesStore'
 
-const DEFAULT_LABELS: SprintLabel[] = [
-  { id: 'default-1', title: '',        color: '#216E4E' },
-  { id: 'default-2', title: '',        color: '#7F5F01' },
-  { id: 'default-3', title: '',        color: '#A54800' },
-  { id: 'default-4', title: '',        color: '#AE2E24' },
-  { id: 'default-5', title: 'it-tv',   color: '#AE2E24' },
-  { id: 'default-6', title: '',        color: '#9F8FEF' },
-  { id: 'default-7', title: 'desktop', color: '#0C66E4' },
-  { id: 'default-8', title: 'fly',     color: '#0C66E4' },
-]
-
 export const LABEL_COLORS = [
   '#216E4E', '#7F5F01', '#A54800', '#AE2E24', '#352C63',
   '#206A83', '#164555', '#37471F', '#50253F', '#454F59',
@@ -260,7 +249,8 @@ export const useSprintStore = create<TodoState>((set, get) => ({
   trashItems:   [],
   loading:      false,
   syncStatus:   'local' as SyncStatus,
-  globalLabels: DEFAULT_LABELS,
+  // empty until /api/labels responds — the backend owns the base set (utils/baseLabels.ts)
+  globalLabels: [],
 
   clearItems: () => set({ items: [] }),
   setSyncStatus: (syncStatus) => set({ syncStatus }),
@@ -275,23 +265,7 @@ export const useSprintStore = create<TodoState>((set, get) => ({
       if (!res.ok) return
       const data: ApiLabel[] = await res.json()
       if (reqId !== sprintReqId) return // a mutation happened while this was in flight — stale, drop it
-      if (data.length > 0) {
-        set({ globalLabels: data.map(l => ({ id: l._id, title: l.title, color: l.color })) })
-      } else {
-        const seeded = await Promise.all(
-          DEFAULT_LABELS.map(l =>
-            authFetch('/api/labels', {
-              method: 'POST',
-              body: JSON.stringify({ title: l.title, color: l.color }),
-            })
-              .then(r => r.ok ? r.json() : Promise.reject())
-              .then((created: ApiLabel) => ({ id: created._id, title: l.title, color: l.color }))
-              .catch(() => l)
-          )
-        )
-        if (reqId !== sprintReqId) return
-        set({ globalLabels: seeded })
-      }
+      set({ globalLabels: data.map(l => ({ id: l._id, title: l.title, color: l.color })) })
     } catch { /* offline — keep current labels */ }
   },
 
