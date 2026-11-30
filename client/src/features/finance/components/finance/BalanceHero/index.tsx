@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import ProgressBar from '@/shared/components/ui/ProgressBar'
 import { fmt } from '../../../utils/finance'
 import { useStreakStore } from '@/features/finance/store/streakStore'
+import FinanceSettingsButton from '../FinanceSettingsButton'
 import styles from './BalanceHero.module.css'
 
 const LS_HINTED = 'balance-card-flip-hinted'
@@ -105,7 +106,7 @@ const BalanceHero: React.FC<BalanceHeroProps> = ({
         <div className={`${styles.face} ${styles.front}`} aria-hidden={isBack}>
           <div className={styles.labelRow}>
             <span className={styles.label}>Баланс</span>
-            <span className={styles.flipHint}><FlipIcon /></span>
+            <FinanceSettingsButton />
           </div>
           <div className={styles.balance}>
             {fmt(balance)}<span className={styles.currency}> ₴</span>
@@ -129,13 +130,13 @@ const BalanceHero: React.FC<BalanceHeroProps> = ({
               }
             </div>
           )}
+          <span className={styles.flipCorner} aria-hidden="true"><FlipIcon /></span>
         </div>
 
         {/* ── Back ── */}
         <div className={`${styles.face} ${styles.back}`} aria-hidden={!isBack}>
           <div className={styles.labelRow}>
             <span className={styles.label}>Цей період</span>
-            <span className={styles.flipHint}><FlipIcon /></span>
           </div>
           <div className={styles.statsMain}>
             <div className={styles.stat}>
@@ -159,6 +160,7 @@ const BalanceHero: React.FC<BalanceHeroProps> = ({
               <span className={styles.statValue}>{daysLeft} дн.</span>
             </div>
           </div>
+          <span className={styles.flipCorner} aria-hidden="true"><FlipIcon /></span>
         </div>
       </div>
     </div>

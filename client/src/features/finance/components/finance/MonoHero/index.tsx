@@ -1,5 +1,6 @@
 import React from 'react'
 import { fmt } from '../../../utils/finance'
+import FinanceSettingsButton from '../FinanceSettingsButton'
 import styles from './MonoHero.module.css'
 
 /**
@@ -23,14 +24,17 @@ interface MonoHeroProps {
 
 const MonoHero: React.FC<MonoHeroProps> = ({ balance, live, lastSync, creditLimit = 0 }) => (
   <div className={styles.hero}>
-    <div className={styles.label}>Mono</div>
+    <div className={styles.labelRow}>
+      <span className={styles.label}>Mono</span>
+      <FinanceSettingsButton />
+    </div>
     <div className={styles.balance}>
       {fmt(balance)}<span className={styles.currency}> ₴</span>
     </div>
     <div className={styles.note}>
       {live
         ? `Баланс з Monobank${lastSync ? ` · ${lastSync}` : ''}`
-        : 'Рахується з записаних транзакцій — підключи Monobank у Профіль → Гаманець'}
+        : 'Рахується з записаних транзакцій — підключи Monobank у Фінанси → Налаштування фінансів'}
     </div>
     {live && creditLimit > 0 && (
       <div className={styles.note}>Власні кошти, без кредитного ліміту {fmt(creditLimit)} ₴</div>
