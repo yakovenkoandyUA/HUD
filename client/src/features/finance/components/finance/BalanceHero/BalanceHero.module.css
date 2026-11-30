@@ -1,11 +1,112 @@
-.hero {
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-lg);
-  padding: 20px;
+/* ── Card shell: aspect ratio matches the cropped theme backgrounds (1000×593) ── */
+
+.card {
+  perspective: 1200px;
+  aspect-ratio: 1000 / 593;
+  min-height: 196px;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.card:focus-visible .inner {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+
+.inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.toBack  { transform: rotateY(180deg); animation: flipToBack 560ms cubic-bezier(0.45, 0, 0.2, 1); }
+.toFront { transform: rotateY(0deg);   animation: flipToFront 560ms cubic-bezier(0.45, 0, 0.2, 1); }
+.hint    { animation: wobble 1100ms ease-in-out 700ms; }
+
+@keyframes flipToBack {
+  0%   { transform: rotateY(0deg) scale(1); }
+  50%  { transform: rotateY(90deg) scale(1.04); }
+  100% { transform: rotateY(180deg) scale(1); }
+}
+
+@keyframes flipToFront {
+  0%   { transform: rotateY(180deg) scale(1); }
+  50%  { transform: rotateY(90deg) scale(1.04); }
+  100% { transform: rotateY(0deg) scale(1); }
+}
+
+@keyframes wobble {
+  0%, 100% { transform: rotateY(0deg); }
+  30%      { transform: rotateY(-14deg); }
+  60%      { transform: rotateY(6deg); }
+  80%      { transform: rotateY(-2deg); }
+}
+
+/* ── Faces ── */
+
+.face {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
+  padding: 18px 22px 20px 24px;
+  border-radius: 4.2% / 7%;
+  overflow: hidden;
+  background-color: var(--surface);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.front { gap: 10px; }
+
+.back {
   gap: 14px;
+  transform: rotateY(180deg);
+}
+
+:global([data-theme="aurum"])  .face { background-image: url('/balance-card/aurum.webp'); }
+:global([data-theme="vellum"]) .face { background-image: url('/balance-card/vellum.webp'); }
+:global([data-theme="cyber"])  .face { background-image: url('/balance-card/cyber.webp'); }
+:global([data-theme="noir"])   .face { background-image: url('/balance-card/noir.webp'); }
+:global([data-theme="pixel"])  .face { background-image: url('/balance-card/pixel.webp'); }
+:global([data-theme="arctic"]) .face { background-image: url('/balance-card/arctic.webp'); }
+
+/* Sheen sweeping across the face that just turned up */
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--accent) 22%, transparent) 50%, transparent 65%);
+  transform: translateX(-110%);
+}
+
+.toBack .back::after,
+.toFront .front::after {
+  animation: sheen 700ms ease-out 300ms;
+}
+
+@keyframes sheen {
+  from { transform: translateX(-110%); }
+  to   { transform: translateX(110%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toBack, .toFront, .hint, .toBack .back::after, .toFront .front::after { animation: none; }
+}
+
+/* ── Content ── */
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .label {
@@ -17,12 +118,17 @@
   color: var(--text3);
 }
 
+.flipHint {
+  display: flex;
+  color: var(--text3);
+  opacity: 0.8;
+}
+
 .balance {
   font-family: var(--font-display);
   font-size: 44px;
   color: var(--text);
   line-height: 1;
-  margin-top: -4px;
 }
 
 .currency {
@@ -32,12 +138,11 @@
   vertical-align: baseline;
 }
 
-/* ── Daily progress + today ── */
-
 .progressWrap {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-top: 2px;
 }
 
 .todayLine {
@@ -58,17 +163,22 @@
   font-weight: 600;
 }
 
-/* ── Period stats — 4 cols, no borders ── */
+.forecast {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text3);
+}
 
-.statsRow {
-  display: flex;
-  gap: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+/* ── Back: period stats 2×2 (top-left area, clear of the bottom waves) ── */
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+  max-width: 82%;
 }
 
 .stat {
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -86,22 +196,10 @@
 
 .statValue {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--text);
 }
-
-/* ── Forecast ── */
-
-.forecast {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text3);
-  margin-top: -4px;
-}
-
-.forecastPos { color: var(--positive); }
-.forecastNeg { color: var(--negative); }
 
 /* ── Colors ── */
 
