@@ -9,6 +9,7 @@
   border-radius: inherit;
   pointer-events: none;
   user-select: none;
+  image-rendering: pixelated;
 }
 
 .tile {
@@ -20,6 +21,3 @@
   overflow: hidden;
 }
 
-.pixel {
-  image-rendering: pixelated;
-}

@@ -20,16 +20,19 @@ const FRAMES: Record<Theme, ArtworkFrame> = {
 
 const CORNER = 52
 const LANDSCAPE = 110
-const ARTWORK_URL = '/calendar/themes.webp'
+const LANDSCAPE_ARTWORK_URL = '/calendar/themes-pixel.webp'
+const ORIGINAL_PIXEL_ARTWORK_URL = '/calendar/themes.webp'
 
 /**
- * Decorative calendar frame from the six approved theme backgrounds.
+ * Unified pixel landscape calendar backgrounds in all six theme palettes.
  * Nine SVG viewports preserve corners and the lower landscape in both week
- * and month layouts; only the quiet middle stretches. All tiles share one asset.
+ * and month layouts; only the quiet middle stretches. The original PIXEL
+ * background is preserved; the other themes use the new landscape atlas.
  */
 const CalendarBackdrop = () => {
   const theme = useUiStore(state => state.theme)
   const frame = FRAMES[theme] ?? FRAMES.vellum
+  const artworkUrl = theme === 'pixel' ? ORIGINAL_PIXEL_ARTWORK_URL : LANDSCAPE_ARTWORK_URL
   const columns = [
     { start: frame.x, size: CORNER },
     { start: frame.x + CORNER, size: frame.width - CORNER * 2 },
@@ -42,7 +45,7 @@ const CalendarBackdrop = () => {
   ]
 
   return (
-    <div className={`${styles.background} ${theme === 'pixel' ? styles.pixel : ''}`} aria-hidden="true">
+    <div className={styles.background} aria-hidden="true">
       {rows.flatMap((row, rowIndex) => columns.map((column, columnIndex) => (
         <svg
           key={`${rowIndex}-${columnIndex}`}
@@ -51,7 +54,7 @@ const CalendarBackdrop = () => {
           preserveAspectRatio="none"
           focusable="false"
         >
-          <image href={ARTWORK_URL} width="1536" height="1024" />
+          <image href={artworkUrl} width="1536" height="1024" />
         </svg>
       )))}
     </div>
