@@ -137,15 +137,17 @@ const BalanceHero: React.FC<BalanceHeroProps> = ({
             <span className={styles.label}>Цей період</span>
             <span className={styles.flipHint}><FlipIcon /></span>
           </div>
-          <div className={styles.statsGrid}>
+          <div className={styles.statsMain}>
             <div className={styles.stat}>
               <span className={styles.statLabel}>Поповнення</span>
-              <span className={`${styles.statValue} ${styles.pos}`}>+{fmt(totalTopup)}</span>
+              <span className={`${styles.statValueLg} ${styles.pos}`}>+{fmt(totalTopup)} ₴</span>
             </div>
             <div className={styles.stat}>
               <span className={styles.statLabel}>Витрати</span>
-              <span className={`${styles.statValue} ${styles.neg}`}>−{fmt(monthSpent)}</span>
+              <span className={`${styles.statValueLg} ${styles.neg}`}>−{fmt(monthSpent)} ₴</span>
             </div>
+          </div>
+          <div className={styles.statsSub}>
             <div className={styles.stat}>
               <span className={styles.statLabel}>Ср./день</span>
               <span className={`${styles.statValue} ${avgPerDay <= dailyBudget ? styles.neutral : styles.neg}`}>

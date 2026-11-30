@@ -10,12 +10,6 @@
   outline: none;
 }
 
-.card:focus-visible .inner {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 16px;
-}
-
 .inner {
   position: relative;
   width: 100%;
@@ -53,7 +47,7 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 18px 22px 20px 24px;
+  padding: 18px 30px 20px 24px;
   border-radius: 4.2% / 7%;
   overflow: hidden;
   background-color: var(--surface);
@@ -76,6 +70,17 @@
 :global([data-theme="noir"])   .face { background-image: url('/balance-card/noir.webp'); }
 :global([data-theme="pixel"])  .face { background-image: url('/balance-card/pixel.webp'); }
 :global([data-theme="arctic"]) .face { background-image: url('/balance-card/arctic.webp'); }
+
+/* Soft scrim behind the text so it stays readable over the artwork */
+.face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 30% 45%, color-mix(in srgb, var(--bg) 70%, transparent), transparent 100%);
+}
+
+.face > * { position: relative; }
 
 /* Sheen sweeping across the face that just turned up */
 .face::after {
@@ -115,7 +120,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--text3);
+  color: var(--text2);
 }
 
 .flipHint {
@@ -165,23 +170,30 @@
 
 .forecast {
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text3);
+  font-size: 12px;
+  color: var(--text2);
 }
 
-/* ── Back: period stats 2×2 (top-left area, clear of the bottom waves) ── */
+/* ── Back: period stats — main pair on top, secondary pair below ── */
 
-.statsGrid {
+.back { justify-content: space-between; }
+
+.statsMain,
+.statsSub {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px 16px;
-  max-width: 82%;
+  gap: 16px;
+}
+
+.statsSub {
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--text3) 35%, transparent);
 }
 
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .statLabel {
@@ -189,16 +201,25 @@
   font-size: 9px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text3);
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  white-space: nowrap;
+}
+
+.statValueLg {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
   white-space: nowrap;
 }
 
 .statValue {
   font-family: var(--font-mono);
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text);
+  white-space: nowrap;
 }
 
 /* ── Colors ── */
