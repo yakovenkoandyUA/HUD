@@ -494,6 +494,7 @@ const WatchlistDetail: React.FC<WatchlistDetailProps> = ({
 
   const canRemind = item.category === 'series' || item.category === 'anime'
   const hasMoodData = Object.values(moodProfile).some(v => v > 0)
+  const moodVisible = item.status === 'watched' || item.status === 'dropped'
 
   const allEpisodesAired = episodes.length > 0 &&
     episodes.every(ep => ep.air_date && new Date(ep.air_date) <= new Date())
@@ -699,40 +700,44 @@ const WatchlistDetail: React.FC<WatchlistDetailProps> = ({
             </div>
           )}
 
-          {/* Mood profile */}
+          {/* Mood profile — only once the item is finished or dropped */}
           {!isBook && (
-            <div className={styles.moodSection}>
-              <div className={styles.moodHeader}>
-                <p className={styles.sectionLabel}>НАСТРІЙ</p>
-                <span className={styles.moodScaleHint}>слабко → сильно</span>
-              </div>
-              {hasMoodData && (
-                <div className={styles.moodRadarWrap}>
-                  <RadarChart axes={MOOD_AXES} values={moodProfile} size={220} />
+            <div className={`${styles.moodCollapse} ${moodVisible ? styles.moodCollapseOpen : ''}`} aria-hidden={!moodVisible}>
+              <div className={styles.moodSection}>
+                <div className={styles.moodHeader}>
+                  <p className={styles.sectionLabel}>НАСТРІЙ</p>
+                  <span className={styles.moodScaleHint}>слабко → сильно</span>
                 </div>
-              )}
-              <div className={styles.moodSliders}>
-                {MOOD_AXES.map(({ key, label }) => {
-                  const current = moodProfile[key as keyof MoodProfile] ?? 0
-                  return (
-                  <div key={key} className={styles.moodSliderRow}>
-                    <span className={styles.moodSliderName}>{label}</span>
-                    <div className={styles.moodSliderTrack}>
-                      {[1, 2, 3, 4, 5].map(v => (
-                        <button
-                          key={v}
-                          type="button"
-                          className={`${styles.moodSliderDot} ${current >= v ? styles.moodSliderDotActive : ''}`}
-                          onClick={() => handleMoodChange(key as keyof MoodProfile, v)}
-                        />
-                      ))}
+                <div className={styles.moodSliders}>
+                  {MOOD_AXES.map(({ key, label }) => {
+                    const current = moodProfile[key as keyof MoodProfile] ?? 0
+                    return (
+                    <div key={key} className={styles.moodSliderRow}>
+                      <span className={styles.moodSliderName}>{label}</span>
+                      <div className={styles.moodSliderTrack}>
+                        {[1, 2, 3, 4, 5].map(v => (
+                          <button
+                            key={v}
+                            type="button"
+                            tabIndex={moodVisible ? 0 : -1}
+                            className={`${styles.moodSliderDot} ${current >= v ? styles.moodSliderDotActive : ''}`}
+                            onClick={() => handleMoodChange(key as keyof MoodProfile, v)}
+                            aria-label={`${label}: ${v}`}
+                          />
+                        ))}
+                      </div>
+                      <span className={`${styles.moodSliderValue} ${current > 0 ? styles.moodSliderValueActive : ''}`}>
+                        {current || '—'}
+                      </span>
                     </div>
-                    <span className={`${styles.moodSliderValue} ${current > 0 ? styles.moodSliderValueActive : ''}`}>
-                      {current || '—'}
-                    </span>
+                    )
+                  })}
+                </div>
+                <div className={`${styles.moodRadarWrap} ${hasMoodData ? styles.moodRadarWrapOpen : ''}`}>
+                  <div className={styles.moodRadarInner}>
+                    <RadarChart axes={MOOD_AXES} values={moodProfile} size={220} />
                   </div>
-                  )
-                })}
+                </div>
               </div>
             </div>
           )}
