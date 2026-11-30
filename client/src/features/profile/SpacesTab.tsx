@@ -575,7 +575,7 @@ const SpacesTab: React.FC = () => {
 										onClick={() => pickTemplate(null)}
 									>
 										<div className={styles.templateIconZone}>
-											<img src="/space-identifiers-transparent/space_personal.png" alt="" aria-hidden="true" className={styles.templateIconImgCover} />
+											<img src={SPACE_TYPE_CONFIG.blank.iconSrc} alt="" aria-hidden="true" className={styles.templateIconImgCover} />
 										</div>
 										<div className={styles.templateCardBody}>
 											<span className={styles.templateLabel}>Свій простір</span>
