@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import ProgressBar from '@/shared/components/ui/ProgressBar'
+import BudgetChalice from '../BudgetChalice'
 import { fmt } from '@/features/finance/utils/finance'
 import styles from './HeroCard.module.css'
 
@@ -222,17 +222,15 @@ const HeroCard: React.FC<HeroCardProps> = ({
         </div>
         <div className={styles.splitToday}>
           <span className={styles.splitTodayLabel}>сьогодні</span>
-          <span className={`${styles.splitTodayValue} ${todayOver ? styles.statValueOver : ''}`}>
-            {fmt(todaySpent)} ₴
-          </span>
-          {dailyBudget > 0 && (
-            <>
-              <div className={styles.splitTodayBar}>
-                <ProgressBar value={todaySpent} max={dailyBudget} color={todayOver ? 'red' : 'green'} />
-              </div>
-              <span className={styles.splitTodayLimit}>з {fmt(dailyBudget)}</span>
-            </>
-          )}
+          <div className={styles.splitTodayRow}>
+            {dailyBudget > 0 && <BudgetChalice spent={todaySpent} limit={dailyBudget} />}
+            <div className={styles.splitTodayNums}>
+              <span className={`${styles.splitTodayValue} ${todayOver ? styles.statValueOver : ''}`}>
+                {fmt(todaySpent)} ₴
+              </span>
+              {dailyBudget > 0 && <span className={styles.splitTodayLimit}>з {fmt(dailyBudget)}</span>}
+            </div>
+          </div>
         </div>
       </div>
 

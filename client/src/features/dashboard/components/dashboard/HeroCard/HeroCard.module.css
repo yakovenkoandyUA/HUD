@@ -142,15 +142,25 @@
 
 .splitTodayValue {
   font-family: var(--font-mono);
-  font-size: min(14px, 10cqi);
+  font-size: min(14px, 11cqi);
   font-weight: 600;
   color: var(--text);
   line-height: 1;
   white-space: nowrap;
 }
 
-.splitTodayBar > * > *:first-child {
-  height: 4px;
+.splitTodayRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.splitTodayNums {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding-bottom: 3px;
 }
 
 .splitTodayLimit {

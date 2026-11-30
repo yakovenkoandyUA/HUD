@@ -1,0 +1,36 @@
+.chalice {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.outline {
+  stroke: var(--text2);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.3s ease;
+}
+
+.over .outline {
+  stroke: var(--negative);
+}
+
+.liquid {
+  transition: transform 0.7s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.wave {
+  fill: var(--accent);
+  opacity: 0.85;
+  animation: sway 3.2s linear infinite;
+}
+
+@keyframes sway {
+  from { transform: translateX(0); }
+  to   { transform: translateX(28px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave { animation: none; }
+  .liquid { transition: none; }
+}
