@@ -214,20 +214,28 @@ const HeroCard: React.FC<HeroCardProps> = ({
     <div className={styles.splitCard}>
       {/* Left — баланс + today chip */}
       <div className={styles.splitLeft}>
-        <span className={styles.balanceAmount}>
-          {fmt(displayed)}<span className={styles.balanceCurrency}> ₴</span>
-        </span>
-        <div className={styles.splitToday}>
-          <span className={styles.splitTodayLabel}>сьогодні</span>
-          <span className={`${styles.splitTodayValue} ${todayOver ? styles.statValueOver : ''}`}>
-            {fmt(todaySpent)} ₴
+        <div className={styles.splitPair}>
+          <span className={styles.splitTodayLabel}>баланс</span>
+          <span className={styles.balanceAmount}>
+            {fmt(displayed)}<span className={styles.balanceCurrency}> ₴</span>
           </span>
-          {dailyBudget > 0 && (
+        </div>
+        <div className={styles.splitPair}>
+          <span className={styles.splitTodayLabel}>сьогодні</span>
+          {dailyBudget > 0 ? (
             <>
+              <span className={`${styles.splitTodayValue} ${todayOver ? styles.statValueOver : ''}`}>
+                {todayOver ? `понад ${fmt(todaySpent - dailyBudget)} ₴` : `ще ${fmt(dailyBudget - todaySpent)} ₴`}
+              </span>
               <div className={styles.splitTodayBar}>
                 <ProgressBar value={todaySpent} max={dailyBudget} color={todayOver ? 'red' : 'green'} />
               </div>
-              <span className={styles.splitTodayLimit}>з {fmt(dailyBudget)}</span>
+              <span className={styles.splitTodayLimit}>{fmt(todaySpent)} з {fmt(dailyBudget)}</span>
+            </>
+          ) : (
+            <>
+              <span className={styles.splitTodayValue}>{fmt(todaySpent)} ₴</span>
+              <span className={styles.splitTodayLimit}>витрачено</span>
             </>
           )}
         </div>
