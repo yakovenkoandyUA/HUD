@@ -3,10 +3,9 @@ import { Link } from 'react-router-dom'
 import FeedbackSheet from '@/shared/components/ui/FeedbackSheet'
 import PillSelector from '@/shared/components/ui/PillSelector'
 import { useUiStore } from '@/shared/store/uiStore'
-import { APP_VERSION } from '@/shared/data/changelog'
+import { APP_VERSION } from '@/shared/constants/product'
 import { FAQ_GROUPS } from '../../data/faq'
 import MeFaq from '../../MeFaq'
-import ChangelogSheet from '../ChangelogSheet'
 import styles from './HelpPage.module.css'
 
 const ALL = 'all'
@@ -15,15 +14,14 @@ const TOPICS = [{ value: ALL, label: 'Усі' }, ...FAQ_GROUPS.map(g => ({ value
 /**
  * HelpPage
  * --------
- * Допомога (/profile/help): пошук і теми → питання-акордеони → підвал (версія, що нового,
- * про застосунок). Відгук — плаваюча кругла кнопка в правому нижньому куті (FeedbackSheet).
+ * Допомога (/profile/help): пошук і теми → питання-акордеони → підвал (версія,
+ * про застосунок). Коли є нова версія PWA — кнопка «Оновити застосунок» (reload). Відгук — плаваюча кругла кнопка в правому нижньому куті (FeedbackSheet).
  */
 const HelpPage = () => {
   const updateAvailable = useUiStore(state => state.updateAvailable)
   const [query, setQuery] = useState('')
   const [topic, setTopic] = useState<string>(ALL)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
-  const [changelogOpen, setChangelogOpen] = useState(false)
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -67,19 +65,23 @@ const HelpPage = () => {
         </svg>
       </button>
 
+      {updateAvailable && (
+        <button type="button" className={styles.updateBtn} onClick={() => window.location.reload()}>
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M13 2A6.5 6.5 0 1 1 7.5 1"/>
+            <path d="M10 1.5L7.5 4 10 5.5"/>
+          </svg>
+          Оновити застосунок
+        </button>
+      )}
+
       <footer className={styles.footer}>
         <span className={styles.version}>MIMIR v{APP_VERSION}</span>
-        <span className={styles.dot} aria-hidden="true">·</span>
-        <button type="button" className={styles.footerLink} onClick={() => setChangelogOpen(true)}>
-          Що нового
-          {updateAvailable && <span className={styles.updateDot} role="status" aria-label="Є оновлення" />}
-        </button>
         <span className={styles.dot} aria-hidden="true">·</span>
         <Link className={styles.footerLink} to="/profile/settings/about" state={{ from: '/profile/help' }}>Про застосунок</Link>
       </footer>
 
       <FeedbackSheet isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
-      <ChangelogSheet isOpen={changelogOpen} onClose={() => setChangelogOpen(false)} />
     </div>
   )
 }
