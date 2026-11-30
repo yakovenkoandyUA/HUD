@@ -84,6 +84,7 @@
 }
 
 .splitLeft {
+  container-type: inline-size;
   width: 35%;
   flex-shrink: 0;
   display: flex;
@@ -95,7 +96,12 @@
 
 .splitLeft .balanceAmount {
   white-space: nowrap;
-  font-size: 24px;
+  /* fits the column with ₴ in any theme font (pixel is much wider) */
+  font-size: min(24px, var(--hero-fit, 24cqi));
+}
+
+.splitLeft .balanceCurrency {
+  font-size: 0.75em;
 }
 
 .splitDelta {
@@ -126,21 +132,33 @@
   line-height: 1;
 }
 
-.splitTodayChip {
+.splitToday {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  flex-shrink: 0;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
 }
 
 .splitTodayValue {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: min(14px, 10cqi);
   font-weight: 600;
   color: var(--text);
   line-height: 1;
-  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.splitTodayBar > * > *:first-child {
+  height: 4px;
+}
+
+.splitTodayLimit {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text2);
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .splitTodayLabel {
@@ -344,7 +362,7 @@
 /* ── Pixel: vivid red bg — white text ───────────────────────── */
 
 :global([data-theme='pixel']) .balanceAmount     { color: var(--text); }
-:global([data-theme='pixel']) .splitLeft .balanceAmount { font-size: 16px; }
+:global([data-theme='pixel']) .splitLeft { --hero-fit: 14cqi; }
 :global([data-theme='pixel']) .balanceCurrency   { color: var(--text); }
 :global([data-theme='pixel']) .balanceSubLabel   { color: var(--text3) }
 :global([data-theme='pixel']) .statValue         { color: var(--text); }
@@ -381,4 +399,3 @@
 :global([data-theme='cyber']) .statLabel         { color: var(--text); }
 :global([data-theme='cyber']) .statValueAccent   { color: var(--accent); }
 
-.nowrap { white-space: nowrap; }
