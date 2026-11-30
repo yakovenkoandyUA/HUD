@@ -14,8 +14,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   background: none;
   border: none;
   color: var(--text3);
@@ -25,6 +25,7 @@
   transition: color 0.15s;
 }
 .searchIconBtn:active { color: var(--accent); }
+.searchIconBtn svg { width: 22px; height: 22px; }
 
 /* ── Search overlay ─────────────────────────────────────────── */
 
