@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react'
 import type { UnifiedTodo } from '@/shared/types'
 import { isRoutineDueOnDay } from '../../../utils/sprint'
 import { useUkraineHolidays } from '../../../hooks/useUkraineHolidays'
+import CalendarBackdrop from '../CalendarBackdrop'
 import styles from './WeekHeader.module.css'
 
 function toIsoLocal(d: Date): string {
@@ -23,7 +24,8 @@ function toIso(d: Date): string {
 /**
  * WeekHeader
  * ----------
- * Заголовок тижня: назва, діапазон дат, 7 комірок днів.
+ * Календар із тематичною рамкою: тижнева смужка або розгорнута місячна сітка.
+ * CalendarBackdrop зберігає пропорції декору під час зміни висоти.
  * Під числом дня — одна крапка: зелена (всі звички виконано), золота (pending),
  * червона (прострочено — минулий день без виконання).
  * Державні свята УА (nager.date API, кеш у localStorage) — day-номер підсвічується
@@ -214,11 +216,12 @@ const WeekHeader: React.FC<WeekHeaderProps> = ({ weekStart, isCurrentWeek, onExp
   const todayTotal = todayRoutines.length
 
   return (
-		<div ref={headerRef} className={`${styles.header} ${hideTitle ? styles.headerCompact : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+		<div ref={headerRef} className={`${styles.header} ${hideTitle ? styles.headerCompact : styles.headerFramed} ${calendarMode === 'month' ? styles.headerMonth : ''}`} role="region" aria-label="Календар справ" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+			{!hideTitle && <CalendarBackdrop />}
 			{!hideTitle && (
 				<div className={styles.top}>
 					<div className={styles.topLeft}>
-						<span className={styles.label}>Тиждень</span>
+						<span className={styles.label}>{calendarMode === 'month' ? 'Місяць' : 'Тиждень'}</span>
 						{isCurrentWeek === false && weekStart < new Date().toISOString().slice(0, 10) && <span className={styles.pastBadge}>архів</span>}
 					</div>
 					<div className={styles.topRight}>
@@ -231,6 +234,7 @@ const WeekHeader: React.FC<WeekHeaderProps> = ({ weekStart, isCurrentWeek, onExp
 								type="button"
 								className={`${styles.calModeBtn} ${calendarMode === 'month' ? styles.calModeBtnActive : ''}`}
 								onClick={onToggleCalendarMode}
+								aria-expanded={calendarMode === 'month'}
 								aria-label={calendarMode === 'month' ? 'Вигляд тижня' : 'Вигляд місяця'}
 							>
 								{calendarMode === 'month' ? (
@@ -371,9 +375,13 @@ const WeekHeader: React.FC<WeekHeaderProps> = ({ weekStart, isCurrentWeek, onExp
 									const lpStop = () => clearTimeout(longPressTimer.current)
 
 									return (
-										<div
+										<button
+											type="button"
 											key={i}
-											className={`${styles.dayCell} ${isSelected ? styles.dayCellSelected : ''} ${onDaySelect || onLongPress ? styles.dayCellClickable : ''}`}
+											aria-pressed={dayIso === (selectedDay ?? todayIso)}
+											aria-current={isToday ? 'date' : undefined}
+											aria-label={day.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' })}
+											className={`${styles.dayCell} ${isToday ? styles.dayCellToday : ''} ${isSelected ? styles.dayCellSelected : ''} ${onDaySelect || onLongPress ? styles.dayCellClickable : ''}`}
 											onClick={() => onDaySelect?.(dayIso)}
 											onMouseDown={() => lpStart()}
 											onMouseUp={lpStop}
@@ -385,11 +393,11 @@ const WeekHeader: React.FC<WeekHeaderProps> = ({ weekStart, isCurrentWeek, onExp
 											<span className={`${styles.dayName} ${isToday ? styles.dayNameToday : isSelected ? styles.dayNameSelected : isHoliday ? styles.dayNameHoliday : isDim ? styles.dayNameDim : ''}`}>{DAY_LABELS[i]}</span>
 											<span className={`${styles.dayNumber} ${isToday ? styles.dayNumberToday : isSelected ? styles.dayNumberSelected : isHoliday ? styles.dayNumberHoliday : isDim ? styles.dayNumberDim : ''} ${showLongPressHint && isToday ? styles.dayNumberHint : ''}`}>{day.getDate()}</span>
 											{routineItems.length > 0 && (
-												<div className={styles.dotWrap}>
+												<span className={styles.dotWrap}>
 													{dotStatus !== 'none' && <span className={`${styles.dot} ${dotStatus === 'done' ? styles.dotDone : dotStatus === 'overdue' ? styles.dotOverdue : styles.dotPending}`} />}
-												</div>
+												</span>
 											)}
-										</div>
+										</button>
 									)
 								})}
 							</div>

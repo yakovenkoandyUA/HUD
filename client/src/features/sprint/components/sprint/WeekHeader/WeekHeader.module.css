@@ -1,8 +1,24 @@
 .header {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 4px 0;
+}
+
+.headerFramed {
+  --calendar-art-height: clamp(28px, 8vw, 36px);
+  gap: 6px;
+  padding: 12px 16px calc(var(--calendar-art-height) + 4px);
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+:global([data-theme="pixel"]) .headerFramed {
+  border-radius: 2px;
 }
 
 .headerCompact {
@@ -18,6 +34,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+}
+
+.headerMonth .range {
+  display: none;
 }
 
 .topLeft {
@@ -53,16 +74,16 @@
 
 .range {
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text3);
+  font-size: 11px;
+  color: var(--text2);
 }
 
 .expandBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   background: var(--surface2);
   border: 1px solid var(--border2);
   border-radius: 7px;
@@ -108,10 +129,15 @@
   grid-template-columns: repeat(7, 1fr);
   gap: 2px;
   text-align: center;
-  padding: 8px 0;
+  padding: 4px 0;
 }
 
 .dayCell {
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -120,7 +146,14 @@
   border-radius: 8px;
 }
 
-.dayCellSelected  { background: var(--gold-dim); }
+.dayCellToday {
+  background: var(--tint-accent-xs);
+  box-shadow: inset 0 0 0 1px var(--accent-border-strong);
+}
+.dayCellSelected {
+  background: var(--tint-accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
 .dayCellClickable { cursor: pointer; }
 
 /* ── Day name ──────────────────────────────────────────────────── */
@@ -131,12 +164,12 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text3);
+  color: var(--text2);
 }
 
-.dayNameToday    { color: var(--gold); }
+.dayNameToday    { color: var(--accent); }
 .dayNameSelected { color: var(--text); }
-.dayNameDim      { opacity: 0.45; }
+.dayNameDim      { opacity: 0.65; }
 
 /* ── Day number ────────────────────────────────────────────────── */
 
@@ -148,8 +181,8 @@
 }
 
 .dayNumberToday {
-  color: var(--gold);
-  font-size: 1.2em;
+  color: var(--accent);
+  font-size: 18px;
   font-weight: 600;
 }
 
@@ -176,8 +209,8 @@
 }
 
 .dayNumberDim {
-  color: var(--text3);
-  opacity: 0.45;
+  color: var(--text2);
+  opacity: 0.65;
 }
 
 /* ── Holiday ───────────────────────────────────────────────────── */
@@ -240,12 +273,12 @@
 }
 
 .calendarArea {
-  /* overflow: hidden; */
+  overflow: hidden;
   transition: max-height 0.32s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.calAreaWeek  { max-height: 90px; }
-.calAreaMonth { max-height: 300px; }
+.calAreaWeek  { max-height: 200px; }
+.calAreaMonth { max-height: 440px; }
 
 .calSlideContent {
   animation: calSlideIn 0.22s ease-out 0.06s both;
@@ -257,8 +290,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   background: var(--surface2);
   border: 1px solid var(--border2);
   border-radius: 7px;
@@ -295,7 +328,7 @@
   justify-content: center;
   background: none;
   border: none;
-  color: var(--text3);
+  color: var(--text2);
   cursor: pointer;
   transition: color 0.15s;
 }
@@ -320,12 +353,13 @@
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: var(--text3);
+  color: var(--text2);
   text-align: center;
   padding-bottom: 4px;
 }
 
 .monthCompactCell {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -341,19 +375,21 @@
 }
 .monthCompactCell:hover { background: var(--surface2); }
 
-.monthCompactOther { opacity: 0.3; }
+.monthCompactOther { opacity: 0.55; }
 
 .monthCompactToday {
-  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  background: var(--tint-accent);
+  box-shadow: inset 0 0 0 1px var(--accent-border-strong);
 }
-.monthCompactToday:hover { background: color-mix(in srgb, var(--gold) 26%, transparent); }
+.monthCompactToday:hover { background: var(--tint-accent-md); }
+.monthCompactToday .monthCompactNum { color: var(--accent); }
 
 .monthCompactSel {
   background: var(--accent-soft);
   border: 1px solid var(--accent-dim);
 }
 .monthCompactSel:hover { background: var(--accent-dim); }
-.monthCompactSel .monthCompactNum { color: var(--surface); }
+.monthCompactSel .monthCompactNum { color: var(--text); }
 
 .monthCompactNum {
   font-family: var(--font-mono);
@@ -373,4 +409,52 @@
   height: 3px;
   border-radius: 50%;
   flex-shrink: 0;
+}
+
+.dayCell:focus-visible,
+.monthCompactCell:focus-visible,
+.monthCompactNavBtn:focus-visible,
+.calModeBtn:focus-visible,
+.expandBtn:focus-visible,
+.routinesBadge:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .headerFramed {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 3px 8px;
+  }
+
+  .topLeft { grid-column: 1; grid-row: 1; }
+  .topRight { display: contents; }
+  .calModeBtn { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+  .expandBtn { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+  .range { grid-column: 1; grid-row: 2; font-size: 10px; white-space: nowrap; }
+  .label { font-size: 16px; }
+
+  .headerMonth .calModeBtn,
+  .headerMonth .expandBtn { grid-row: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendarArea,
+  .calModeBtn,
+  .expandBtn {
+    transition: none;
+  }
+
+  .calSlideContent,
+  .slideFromRight,
+  .slideFromLeft,
+  .dayNumberHint {
+    animation: none;
+  }
 }
