@@ -221,7 +221,9 @@ const HeroCard: React.FC<HeroCardProps> = ({
         </div>
         <div className={styles.splitTodayChip}>
           <span className={`${styles.splitTodayValue} ${todayOver ? styles.statValueOver : ''}`}>
-            {fmt(todaySpent)}{dailyBudget > 0 ? ` / ${fmt(dailyBudget)}` : ''} ₴
+            {dailyBudget > 0
+              ? <><span className={styles.nowrap}>{fmt(todaySpent)} /</span> <span className={styles.nowrap}>{fmt(dailyBudget)} ₴</span></>
+              : <span className={styles.nowrap}>{fmt(todaySpent)} ₴</span>}
           </span>
           <span className={styles.splitTodayLabel}>сьогодні</span>
         </div>

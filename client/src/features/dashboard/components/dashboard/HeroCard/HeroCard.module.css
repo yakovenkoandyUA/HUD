@@ -380,3 +380,5 @@
 :global([data-theme='cyber']) .statSub           { color: var(--text); }
 :global([data-theme='cyber']) .statLabel         { color: var(--text); }
 :global([data-theme='cyber']) .statValueAccent   { color: var(--accent); }
+
+.nowrap { white-space: nowrap; }
