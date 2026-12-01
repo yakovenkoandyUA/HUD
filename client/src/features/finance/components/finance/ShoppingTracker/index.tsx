@@ -1,24 +1,41 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import type { Transaction } from '@/shared/types'
 import { useCategoryStore } from '@/features/finance/store/categoryStore'
 import { fmt } from '../../../utils/finance'
+import { INCOME_CATEGORIES } from '../../../constants'
 import styles from './ShoppingTracker.module.css'
 
 /**
  * ShoppingTracker
  * ---------------
- * SVG donut chart витрат по категоріях за місяць/тиждень.
+ * SVG donut chart витрат по категоріях або поповнень по джерелах за місяць/тиждень.
  * Сегменти анімовані через strokeDasharray + staggered delay.
  * Перехід між періодами: fade-scale out → update → animate in.
+ * Тап по бублику або кнопці біля заголовка перемикає Витрати ↔ Поповнення:
+ * старий графік прокручується і зникає, новий докручується на місце й домальовується.
  *
  * Props:
  * @prop {Transaction[]} transactions — всі транзакції
+ * @prop {boolean} [allowIncome] — дозволити перемикання на поповнення (default false; лише Sense — у Mono немає джерел)
  */
 interface ShoppingTrackerProps {
   transactions: Transaction[]
+  allowIncome?: boolean
 }
 
 type Period = 'month' | 'week'
+type Mode = 'expense' | 'income'
+type SwapKind = 'period' | 'mode'
+
+const SWAP_OUT_MS = 220
+const INCOME_META = new Map(INCOME_CATEGORIES.map(c => [c.id, c]))
+
+const FlipIcon: React.FC = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M13.5 6.5A5.5 5.5 0 0 0 3.2 4.8M2.5 9.5a5.5 5.5 0 0 0 10.3 1.7"/>
+    <path d="M3 2v3h3M13 14v-3h-3"/>
+  </svg>
+)
 
 // ── Donut geometry ────────────────────────────────────────────────────────────
 const CX = 80, CY = 80, R = 56, STROKE = 20
@@ -135,18 +152,21 @@ function buildSegments(stats: CatStat[], grandTotal: number, colorFn: (cat: stri
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
-const ShoppingTracker: React.FC<ShoppingTrackerProps> = ({ transactions }) => {
+const ShoppingTracker: React.FC<ShoppingTrackerProps> = ({ transactions, allowIncome = false }) => {
   const [period, setPeriod] = useState<Period>(
     () => (localStorage.getItem('shopping-tracker-period') as Period | null) ?? 'month'
   )
+  const [mode, setMode] = useState<Mode>('expense')
   const [animated, setAnimated] = useState(false)
-  const [exiting, setExiting] = useState(false)
+  const [exiting, setExiting] = useState<SwapKind | null>(null)
+  const timers = useRef<number[]>([])
 
   const { categories } = useCategoryStore()
   const [showAll, setShowAll] = useState(false)
 
   // Resolve color: categoryStore first, then hardcoded map, then fallback palette
   const resolveColor = (cat: string, i: number): string => {
+    if (mode === 'income') return INCOME_META.get(cat)?.color ?? getCategoryColor(cat, i)
     const stored = categories.find(c => c.name.toLowerCase() === cat)
     if (stored?.color) return stored.color
     return getCategoryColor(cat, i)
@@ -154,6 +174,7 @@ const ShoppingTracker: React.FC<ShoppingTrackerProps> = ({ transactions }) => {
 
   // Resolve label: categoryStore first, then hardcoded map
   const resolveLabel = (cat: string): string => {
+    if (mode === 'income') return INCOME_META.get(cat)?.label ?? getCategoryLabel(cat)
     const stored = categories.find(c => c.name.toLowerCase() === cat)
     if (stored?.name) return stored.name
     return getCategoryLabel(cat)
@@ -161,17 +182,20 @@ const ShoppingTracker: React.FC<ShoppingTrackerProps> = ({ transactions }) => {
 
   // Compute stats from current period
   const { start, end } = getPeriodRange(period)
+  const txType = mode === 'expense' ? 'expense' : 'topup'
   const expenses = transactions.filter(t => {
-    if (t.type !== 'expense') return false
+    if (t.type !== txType) return false
     const dateStr = t.date.slice(0, 10)
     if (end) return dateStr >= start && dateStr <= end
     return dateStr.startsWith(start)
   })
   const grouped: Record<string, CatStat> = {}
   for (const t of expenses) {
-    const cat = (t.category ?? 'інше').toLowerCase().trim()
+    const cat = mode === 'income'
+      ? (t.incomeCategory || 'інше')
+      : (t.category ?? 'інше').toLowerCase().trim()
     // exclude savings categories from the spending chart
-    if (SAVINGS_KEYS.includes(cat)) continue
+    if (mode === 'expense' && SAVINGS_KEYS.includes(cat)) continue
     if (!grouped[cat]) grouped[cat] = { category: cat, total: 0, count: 0 }
     grouped[cat].total += t.amount
     grouped[cat].count += 1
@@ -205,26 +229,53 @@ const ShoppingTracker: React.FC<ShoppingTrackerProps> = ({ transactions }) => {
     return () => clearTimeout(t)
   }, [])
 
-  // Period switch: fade-scale out → update → animate in
-  const switchPeriod = useCallback((p: Period) => {
-    if (p === period) return
-    setExiting(true)
+  useEffect(() => () => { timers.current.forEach(id => window.clearTimeout(id)) }, [])
+
+  // Swap: fade-scale (period) or spin (mode) out → update → animate in
+  const runSwap = (kind: SwapKind, apply: () => void) => {
+    if (exiting) return
+    setExiting(kind)
     setAnimated(false)
-    const t1 = setTimeout(() => {
+    timers.current.push(
+      window.setTimeout(() => {
+        apply()
+        setShowAll(false)
+        setExiting(null)
+      }, SWAP_OUT_MS),
+      window.setTimeout(() => setAnimated(true), SWAP_OUT_MS + 70),
+    )
+  }
+
+  const switchPeriod = (p: Period) => {
+    if (p === period) return
+    runSwap('period', () => {
       setPeriod(p)
       localStorage.setItem('shopping-tracker-period', p)
-      setExiting(false)
-    }, 220)
-    const t2 = setTimeout(() => setAnimated(true), 290)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [period])
+    })
+  }
+
+  const toggleMode = () => allowIncome && runSwap('mode', () => setMode(m => (m === 'expense' ? 'income' : 'expense')))
 
   const isEmpty = segments.length === 0
 
   return (
     <div className={styles.wrap}>
       <div className={styles.header}>
-        <span className={styles.title}>Витрати по категоріях</span>
+        {allowIncome ? (
+          <button
+            type="button"
+            className={styles.titleBtn}
+            onClick={toggleMode}
+            aria-label={mode === 'expense' ? 'Показати поповнення' : 'Показати витрати'}
+          >
+            <span key={mode} className={styles.title}>
+              {mode === 'expense' ? 'Витрати по категоріях' : 'Джерела поповнень'}
+            </span>
+            <span className={styles.flipIcon}><FlipIcon /></span>
+          </button>
+        ) : (
+          <span className={styles.title}>Витрати по категоріях</span>
+        )}
         <div className={styles.toggle}>
           <button
             className={`${styles.toggleBtn} ${period === 'month' ? styles.toggleActive : ''}`}
@@ -238,22 +289,25 @@ const ShoppingTracker: React.FC<ShoppingTrackerProps> = ({ transactions }) => {
       </div>
 
       {isEmpty ? (
-        <p className={styles.empty}>Витрат за цей період немає</p>
+        <p key={`e-${mode}`} className={`${styles.empty} ${exiting ? styles.fadeOut : ''}`}>
+          {mode === 'expense' ? 'Витрат за цей період немає' : 'Поповнень за цей період немає'}
+        </p>
       ) : (
         <div className={styles.body}>
           {/* ── Donut chart ── */}
-          <div
-            className={styles.chartWrap}
-            style={{
-              opacity:   exiting ? 0.15 : 1,
-              transform: exiting ? 'scale(0.91)' : 'scale(1)',
-            }}
+          <button
+            type="button"
+            className={`${styles.chartWrap} ${exiting === 'period' ? styles.chartOutPeriod : ''} ${exiting === 'mode' ? styles.chartOutMode : ''}`}
+            onClick={toggleMode}
+            disabled={!allowIncome}
+            aria-label={allowIncome ? (mode === 'expense' ? 'Показати поповнення' : 'Показати витрати') : undefined}
           >
             <svg
+              key={mode}
               width={CX * 2}
               height={CY * 2}
               viewBox={`0 0 ${CX * 2} ${CY * 2}`}
-              className={styles.svg}
+              className={`${styles.svg} ${styles.svgSpinIn}`}
               overflow="visible"
             >
               <defs>
@@ -362,10 +416,10 @@ const ShoppingTracker: React.FC<ShoppingTrackerProps> = ({ transactions }) => {
                 грн
               </text>
             </svg>
-          </div>
+          </button>
 
           {/* ── Legend ── */}
-          <div className={styles.legendWrap}>
+          <div key={`l-${mode}-${period}`} className={`${styles.legendWrap} ${exiting ? styles.fadeOut : ''}`}>
             <ul className={styles.legend}>
               {(showAll ? segments : segments.slice(0, LEGEND_DEFAULT)).map((seg) => (
                 <li key={seg.category} className={styles.legendRow}>

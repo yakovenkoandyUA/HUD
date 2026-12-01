@@ -280,7 +280,7 @@ const Finance: React.FC = () => {
 						<MonthlyReport transactions={transactions} />
 
 						{/* 5. Donut chart категорій */}
-						<ShoppingTracker transactions={transactions} />
+						<ShoppingTracker transactions={transactions} allowIncome />
 
 						{/* 6. Цілі накопичення */}
 						<GoalsList />
