@@ -120,6 +120,11 @@ export const createTransactionSchema = z.object({
   recurringId: z.string().optional(),
   spaceId:     z.string().nullable().optional(),
   walletId:    z.enum(['sense', 'mono']).optional(),
+  // Without these the create body silently dropped them (Zod strips unknown keys):
+  // top-ups lost their source, expenses their subcategory and trip link.
+  incomeCategory: z.string().nullable().optional(),
+  subcategory:    z.string().nullable().optional(),
+  tripMemoryId:   z.string().nullable().optional(),
 })
 
 // ── Notes ─────────────────────────────────────────────────────────────────────
