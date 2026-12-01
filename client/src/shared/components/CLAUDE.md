@@ -92,6 +92,7 @@ SVG ілюстрації досягнень. `variant` відповідає на
 Пов'язаний з `useMimirHint` / `useMimirAiHint` хуками.
 Для одноразової картки `onShown` записує факт показу, а `onDismiss` за наявності `onShown` спрацьовує лише після закриття.
 У пілотній репліці про прострочені задачі `onDiscussOverdue` відкриває наявний AI-чат із цією темою.
+`autoHideMs` — ненав'язливий режим (Dashboard, 8с): без блокуючого backdrop, ховається сам, при скролі або першому дотику будь-де; дотик проходить до цілі.
 
 ### UnsplashPicker (`features/memories/components/memories/UnsplashPicker`)
 Picker для обкладинок з Unsplash. Debounced пошук, 3×3 сітка, attribution overlay.
@@ -176,7 +177,7 @@ Slide-in panel зліва, відкривається аватаром у `AppHe
 | `useAuth()` | Зручний доступ до profileStore |
 | `useWeather()` | Погода по місту профілю |
 | `useMimirHint(context)` | Статична підказка Міміра по контексту |
-| `useMimirAiHint(userId, enabled)` | AI-підказка Міміра (JSON); частота з uiStore, факт показу за профілем у sessionStorage |
+| `useMimirAiHint(userId, enabled)` | AI-підказка Міміра (JSON); частота з uiStore, факт показу за профілем і датою в localStorage (`mimir-shown-*`, минулі дні чистяться) — щоб «Збалансований» не спрацьовував на кожен холодний старт PWA |
 | `useSwipeTabs(count)` | Свайп між табами |
 | `useLongPress(callback)` | Long press gesture |
 | `usePullToRefresh(callback)` | Pull-to-refresh gesture |

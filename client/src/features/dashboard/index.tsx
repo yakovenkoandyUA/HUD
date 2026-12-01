@@ -38,6 +38,9 @@ import { MIMIR_DIALOGUE, getMimirText } from '@/shared/data/mimirDialogue'
 import { getMimirHistory, isDailyEligible, markDailyShown } from '@/shared/utils/mimirHistory'
 import styles from './Dashboard.module.css'
 
+/** Dashboard Mimir lines fade on their own so they never stand between the user and a quick action */
+const MIMIR_AUTO_HIDE_MS = 8000
+
 const Dashboard: React.FC = () => {
   const navigate = useNavigate()
   const { balance, transactions, addExpense, fetchTransactions } = useFinanceStore()
@@ -243,6 +246,7 @@ const Dashboard: React.FC = () => {
                 markDailyShown(userId, 'dashboard_daily_greeting')
               }}
               showUpgrade={aiHint.showUpgrade}
+              autoHideMs={MIMIR_AUTO_HIDE_MS}
               onDiscussOverdue={aiHint.canDiscussOverdue && canUseAiChat && isVerified
                 ? () => openAiChat(undefined, true) : undefined}
             />
@@ -253,6 +257,7 @@ const Dashboard: React.FC = () => {
               pose={MIMIR_DIALOGUE.dashboard_daily_greeting.pose}
               textKey={getMimirText('dashboard_daily_greeting', mimirMode)}
               onDismiss={() => { setShowDailyGreeting(false); markDailyShown(userId, 'dashboard_daily_greeting') }}
+              autoHideMs={MIMIR_AUTO_HIDE_MS}
             />
           </div>
         ) : null)}

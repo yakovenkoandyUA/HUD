@@ -63,23 +63,43 @@ function currentSlot(now: Date): TimeSlot {
   return 'evening'
 }
 
-// ── Session storage keys ──────────────────────────────────────────────────────
+// ── Shown-state storage ───────────────────────────────────────────────────────
+// localStorage, not sessionStorage: a PWA cold start opens a new session, which
+// made "balanced" (once a day) fire on every launch. Keys are date-scoped, so
+// entries from previous days are pruned instead of read.
+
+const SHOWN_PREFIX = 'mimir-shown-'
 
 function windowKey(userId: string, now: Date): string {
   const date = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(now)
-  return `mimir-shown-${userId}-${date}`
+  return `${SHOWN_PREFIX}${userId}-${date}`
+}
+
+function readShown(key: string): boolean {
+  try { return localStorage.getItem(key) === '1' } catch { return false }
+}
+
+function writeShown(key: string, todayKey: string): void {
+  const today = todayKey.slice(-10) // YYYY-MM-DD — prune any profile's past days, keep today's
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i)
+      if (k?.startsWith(SHOWN_PREFIX) && !k.includes(`-${today}-`)) localStorage.removeItem(k)
+    }
+    localStorage.setItem(key, '1')
+  } catch { /* storage unavailable — hint may repeat, nothing breaks */ }
 }
 
 // ── Whether to show at all based on frequency ─────────────────────────────────
 
 function shouldShowNow(frequency: MimirFrequency, key: string, slot: TimeSlot): boolean {
   if (frequency === 'silent') return false
-  if (sessionStorage.getItem(`${key}-${slot}`) === '1') return false
+  if (readShown(`${key}-${slot}`)) return false
   if (frequency === 'balanced') {
     const anyShownToday = (['morning', 'afternoon', 'evening'] as TimeSlot[])
-      .some(s => sessionStorage.getItem(`${key}-${s}`) === '1')
+      .some(s => readShown(`${key}-${s}`))
     if (anyShownToday) return false
   }
   return true
@@ -141,7 +161,7 @@ export function useMimirAiHint(userId: string, enabled: boolean): {
   }, [canLoad, mimirMode, mimirFrequency, requestKey, shownKey, slot])
 
   const markShown = () => {
-    if (hint) sessionStorage.setItem(`${shownKey}-${hint.slot}`, '1')
+    if (hint) writeShown(`${shownKey}-${hint.slot}`, shownKey)
   }
 
   return { hint, loading: canLoad && result?.key !== requestKey, markShown }

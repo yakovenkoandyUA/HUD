@@ -119,6 +119,8 @@ const POSE_CLASS: Record<MimirPose, string> = {
  * @param oneTime     - режим одноразового хінту: без sessionStorage, тільки локальний стан
  * @param showUpgrade - показати промпт "Оживити Міміра" (коли hint є статичним fallback)
  * @param portal      - рендер картки і backdrop напряму в document.body (для глобальних шарів)
+ * @param autoHideMs  - ненав'язливий режим: без блокуючого backdrop, ховається сам через N мс,
+ *                      при скролі або першому дотику будь-де (дотик проходить далі — швидка дія не губиться)
  */
 interface MimirHintProps {
   pose?: MimirPose
@@ -129,9 +131,10 @@ interface MimirHintProps {
   oneTime?: boolean
   showUpgrade?: boolean
   portal?: boolean
+  autoHideMs?: number
 }
 
-const MimirHint: React.FC<MimirHintProps> = ({ pose = 'idle', textKey, onShown, onDiscussOverdue, onDismiss, oneTime = false, showUpgrade = false, portal = false }) => {
+const MimirHint: React.FC<MimirHintProps> = ({ pose = 'idle', textKey, onShown, onDiscussOverdue, onDismiss, oneTime = false, showUpgrade = false, portal = false, autoHideMs }) => {
   const navigate = useNavigate()
   const { mimirMode } = useUiStore()
   // oneTime хінти не залежать від денного лічильника — показуються завжди до dismiss
@@ -171,6 +174,24 @@ const MimirHint: React.FC<MimirHintProps> = ({ pose = 'idle', textKey, onShown, 
       onDismiss?.()
     }, 320)
   }, [hiding, oneTime, onDismiss])
+
+  const dismissRef = useRef(handleDismiss)
+  useEffect(() => { dismissRef.current = handleDismiss }, [handleDismiss])
+
+  // Non-blocking mode: hide on timeout, scroll or the first touch anywhere.
+  // Listeners are passive and never stop propagation, so the touch still reaches its target.
+  useEffect(() => {
+    if (!autoHideMs || dismissed) return
+    const hide = () => dismissRef.current()
+    const timer = setTimeout(hide, autoHideMs)
+    document.addEventListener('pointerdown', hide, { capture: true, passive: true })
+    window.addEventListener('scroll', hide, { capture: true, passive: true })
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('pointerdown', hide, { capture: true })
+      window.removeEventListener('scroll', hide, { capture: true })
+    }
+  }, [autoHideMs, dismissed])
 
   if (dismissed) return null
 
@@ -217,7 +238,7 @@ const MimirHint: React.FC<MimirHintProps> = ({ pose = 'idle', textKey, onShown, 
 
   return (
     <>
-      {createPortal(
+      {!autoHideMs && createPortal(
         <div
           className={`${styles.backdrop} ${hiding ? styles.rootHiding : ''}`}
           onClick={handleDismiss}
